@@ -400,9 +400,23 @@
   // Dias que NO se pueden alquilar sueltos (minimo 2 dias). Pedido de Ruben: el lunes 23/11/2026
   // solo con el martes 24. BORRAR despues del 24/11/2026.
   const SIN_DIA_SUELTO = [];
+  // Dia suelto de ultimo momento (pedido de Ruben, 1/12/2026): de lunes a viernes se puede alquilar
+  // un solo dia si faltan 3 dias o menos. Siempre sale EXTRA_DIA_SUELTO mas caro (no se dice que es por limpieza).
+  const DIAS_ULTIMO_MOMENTO = 3;
+  const EXTRA_DIA_SUELTO = 10000;
+  // Dias sueltos que Ruben ofrece aunque falte mas (dias de clavo): 'aaaa-mm-dd'
+  const DIA_SUELTO_SIEMPRE = ['2026-12-08'];
   function unDiaPermitido(cabId, f){
     if (SIN_DIA_SUELTO.includes(clave(f))) return false;
-    return !!bloqueDe(f);
+    if (bloqueDe(f)) return true;
+    if (DIA_SUELTO_SIEMPRE.includes(clave(f))) return true;
+    const hoy = new Date(); const h0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    const faltan = Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()) - h0) / 86400000);
+    return faltan >= 0 && faltan <= DIAS_ULTIMO_MOMENTO;
+  }
+  function extraDiaSuelto(cabId, entrada, salida){
+    if (clave(entrada) !== clave(salida)) return 0;
+    return calcularRecargo(cabId, entrada, salida).cantidad ? 0 : EXTRA_DIA_SUELTO;
   }
 
   function calcularTotalRango(cabId, entrada, salida) {
@@ -412,7 +426,7 @@
       total += getPrecio(cabId, d);
       d = sumarDias(d, 1);
     }
-    return total + calcularRecargo(cabId, entrada, salida).monto;
+    return total + calcularRecargo(cabId, entrada, salida).monto + extraDiaSuelto(cabId, entrada, salida);
   }
 
   let ocupadas = {verde:[],roja:[],blanca:[],marron:[]};
@@ -1559,6 +1573,7 @@
         <div class="linea"><span>Dias:</span><span>${dias}</span></div>
         ${rec.finde.monto?`<div class="linea" style="color:#8a6d00;font-size:0.8rem"><span>Sábado y domingo van juntos</span><span>+${formatPrecio(rec.finde.monto)}</span></div>`:''}
         ${rec.feriado.monto?`<div class="linea" style="color:#c62828;font-size:0.95rem;font-weight:700"><span>Feriado largo: mínimo ${rec.feriado.dias} días</span><span>+${formatPrecio(rec.feriado.monto)}</span></div>`:''}
+        ${extraDiaSuelto(cabId,sel.entrada,sel.salida)?`<div class="linea" style="color:#8a6d00;font-size:0.8rem"><span>Un solo día</span><span>+${formatPrecio(extraDiaSuelto(cabId,sel.entrada,sel.salida))}</span></div>`:''}
         <div class="linea total"><span>Total estimado:</span><span>${formatPrecio(total)}</span></div>
         <button class="reset" onclick="resetSeleccion('${cabId}')">Limpiar seleccion</button>
       `;

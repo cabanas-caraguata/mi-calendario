@@ -1571,7 +1571,7 @@
         <div class="linea"><span>Entrada:</span><span>${formatFechaCorta(sel.entrada)} (${HORA_ENTRADA})</span></div>
         <div class="linea"><span>Salida:</span><span>${formatFechaCorta(sel.salida)} (${HORA_SALIDA})</span></div>
         <div class="linea"><span>Dias:</span><span>${dias}</span></div>
-        ${rec.finde.monto?`<div class="linea" style="color:#8a6d00;font-size:0.8rem"><span>Sábado y domingo van juntos</span><span>+${formatPrecio(rec.finde.monto)}</span></div>`:''}
+        ${rec.finde.monto?`<div class="linea" style="color:#8a6d00;font-size:0.8rem"><span>Promo finde: 2 días al precio de uno 🌿</span><span>+${formatPrecio(rec.finde.monto)}</span></div><div style="color:#2e7d32;font-size:0.85rem;font-weight:700;margin:0.2rem 0 0.4rem">¡Aprovechá la promo! Marcá también el ${sel.salida.getDay()===6?'domingo':'sábado'}: te sale lo mismo 😊</div>`:''}
         ${rec.feriado.monto?`<div class="linea" style="color:#c62828;font-size:0.95rem;font-weight:700"><span>Feriado largo: mínimo ${rec.feriado.dias} días</span><span>+${formatPrecio(rec.feriado.monto)}</span></div>`:''}
         ${extraDiaSuelto(cabId,sel.entrada,sel.salida)?`<div class="linea" style="color:#8a6d00;font-size:0.8rem"><span>Un solo día</span><span>+${formatPrecio(extraDiaSuelto(cabId,sel.entrada,sel.salida))}</span></div>`:''}
         <div class="linea total"><span>Total estimado:</span><span>${formatPrecio(total)}</span></div>

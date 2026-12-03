@@ -103,6 +103,7 @@ button{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;
 <div class="chips" id="casasSel"><button class="chip" data-c="roja">Roja</button><button class="chip" data-c="verde">Verde</button><button class="chip" data-c="marrón">Marrón</button><button class="chip" data-c="blanca">Blanca</button><button class="chip" data-c="kayak">🛶 Kayak</button></div></div>
 <div id="kayBox" style="display:none"><div class="lab">¿Qué turno de kayak? (así queda reservado en la página)</div>
 <div class="chips" id="kTurno"><button class="chip" data-k="manana">Mañana (8 a 13)</button><button class="chip" data-k="tarde">Tarde (13 a 18)</button><button class="chip" data-k="dia">Día completo</button><button class="chip" data-k="">Ya lo usó</button></div>
+<div class="lab">¿Qué casa lo alquila?</div><div class="chips" id="kCasa"><button class="chip" data-k="Casa Roja">Roja</button><button class="chip" data-k="Casa Verde">Verde</button><button class="chip" data-k="Casa Marrón">Marrón</button><button class="chip" data-k="Casa Blanca">Blanca</button></div>
 <div class="lab">¿Cuántos kayaks?</div><div class="chips" id="kCant"><button class="chip" data-n="1">1</button><button class="chip" data-n="2">2</button></div></div>
 <div class="lab">Monto ($)</div><input id="monto" inputmode="numeric" placeholder="ej. 70000">
 <div class="lab">Detalle (opcional)</div><input id="det" placeholder="ej. combustible / nombre del que alquila">
@@ -145,7 +146,7 @@ function render(){
  $('mesTit').textContent=MESES[+mk.slice(5)-1]+' '+mk.slice(0,4);
  let mi=0,mo=0,mg=0;const pc={};
  movs.filter(x=>x.d&&x.d.startsWith(mk)).forEach(x=>{if(x.tipo==='entrada')mi+=x.m;else if(x.tipo==='sueldo')mo-=x.m;else mg-=x.m;
-  if(x.tipo==='entrada'){const c=CASAS.find(c=>x.n.toLowerCase().includes(c[0]));if(c)pc[c[0]]=(pc[c[0]]||0)+x.m}});
+  if(x.tipo==='entrada'){const nl=x.n.toLowerCase();const c=nl.includes('kayak')?CASAS.find(c=>c[0]==='kayak'):CASAS.find(c=>nl.includes(c[0]));if(c)pc[c[0]]=(pc[c[0]]||0)+x.m}});
  $('mIn').textContent=fmt(mi);$('mOut').textContent=fmt(mo);$('mGas').textContent=fmt(mg);
  $('casas').innerHTML=CASAS.map(c=>'<div class="casa"><span><span class="dot" style="background:'+c[1]+'"></span>'+c[2]+'</span><b>'+fmt(pc[c[0]]||0)+'</b></div>').join('');
  lista();if(RES)negocio();
@@ -330,17 +331,19 @@ $('lista').addEventListener('click',async ev=>{const el=ev.target.closest('.del'
 // formulario
 let tipo=null,casa=null;
 function hoy(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-let kTurno,kCant=1;const PRECIO_K={manana:15000,tarde:15000,dia:30000};
+let kTurno,kCant=1,kCasa='';const PRECIO_K={manana:15000,tarde:15000,dia:30000};
 function marcar(){
  $('kayBox').style.display=casa==='kayak'?'block':'none';
  document.querySelectorAll('#kTurno .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===kTurno));
+ document.querySelectorAll('#kCasa .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===kCasa));
  document.querySelectorAll('#kCant .chip').forEach(b=>b.classList.toggle('on',Number(b.dataset.n)===kCant));document.querySelectorAll('#tipos .tile').forEach(b=>b.classList.toggle('on',b.dataset.t===tipo));
  document.querySelectorAll('#casasSel .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===casa));
  $('casaBox').style.display=tipo==='entrada'||tipo===null?'block':'none'}
-$('fab').onclick=()=>{tipo=null;casa=null;kTurno=undefined;kCant=1;$('monto').value='';$('det').value='';$('fecha').value=hoy();$('err').textContent='';$('tipos').classList.remove('alerta');marcar();$('bg').style.display='flex'};
+$('fab').onclick=()=>{tipo=null;casa=null;kTurno=undefined;kCant=1;kCasa='';$('monto').value='';$('det').value='';$('fecha').value=hoy();$('err').textContent='';$('tipos').classList.remove('alerta');marcar();$('bg').style.display='flex'};
 $('tipos').onclick=e=>{const b=e.target.closest('.tile');if(b){tipo=b.dataset.t;$('tipos').classList.remove('alerta');$('err').textContent='';marcar()}};
 $('casasSel').onclick=e=>{const b=e.target.closest('.chip');if(b){casa=b.dataset.c;tipo='entrada';$('tipos').classList.remove('alerta');$('err').textContent='';marcar()}};
 $('kTurno').onclick=e=>{const b=e.target.closest('.chip');if(b){kTurno=b.dataset.k;if(kTurno)$('monto').value=PRECIO_K[kTurno]*kCant;$('err').textContent='';marcar()}};
+$('kCasa').onclick=e=>{const b=e.target.closest('.chip');if(b){kCasa=b.dataset.k;marcar()}};
 $('kCant').onclick=e=>{const b=e.target.closest('.chip');if(b){kCant=Number(b.dataset.n);if(kTurno)$('monto').value=PRECIO_K[kTurno]*kCant;marcar()}};
 $('cancel').onclick=()=>{$('bg').style.display='none'};
 $('guardar').onclick=async()=>{
@@ -359,13 +362,13 @@ $('guardar').onclick=async()=>{
   }catch(e){$('err').textContent='No pude revisar los kayaks, probá de nuevo';return}
  }
  const det=$('det').value.trim();
- const nota=tipo==='entrada'?[casa,det].filter(Boolean).join(' '):(det||(tipo==='sueldo'?'sueldo':'gasto'));
+ const nota=tipo==='entrada'?[casa,(casa==='kayak'&&kCasa)?'('+kCasa+')':'',det].filter(Boolean).join(' '):(det||(tipo==='sueldo'?'sueldo':'gasto'));
  const x={d:$('fecha').value||hoy(),e:tipo==='entrada'?monto:(tipo==='gasto'?-monto:0),s:tipo==='sueldo'?monto:0,n:nota,creado:Date.now()};
  $('guardar').disabled=true;$('err').textContent='Guardando…';
  try{const iv=crypto.getRandomValues(new Uint8Array(12));
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},CLAVE,new TextEncoder().encode(JSON.stringify(x)));
   await db.add({i:b64(iv),c:b64(c),t:Date.now()});
-  if(tipo==='entrada'&&casa==='kayak'&&kTurno){try{await KREF.add({fecha:x.d,turno:kTurno,cantidad:kCant,nombre:det||'Pagó en efectivo a Yami',tel:'',casa:'',total:monto,estado:'pagado',efectivo:true,desde:'caja',creado_ms:Date.now()})}catch(e){alert('Se anotó en la caja, pero no se pudo reservar el kayak en la página. Avisale a Rubén.')}}
+  if(tipo==='entrada'&&casa==='kayak'&&kTurno){try{await KREF.add({fecha:x.d,turno:kTurno,cantidad:kCant,nombre:det||'Pagó en efectivo a Yami',tel:'',casa:kCasa,total:monto,estado:'pagado',efectivo:true,desde:'caja',creado_ms:Date.now()})}catch(e){alert('Se anotó en la caja, pero no se pudo reservar el kayak en la página. Avisale a Rubén.')}}
   $('bg').style.display='none'}
  catch(e){$('err').textContent='No se pudo guardar, probá de nuevo'}
  $('guardar').disabled=false};

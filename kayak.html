@@ -299,11 +299,16 @@
           <span class="pill ${r.estado==='pagado'?'pag':'pen'}">${r.estado==='pagado'?'Pagado':'Pendiente'}</span></div>
         <div>${r.cantidad} kayak${r.cantidad>1?'s':''} · ${esc(r.casa)} · ${plata(r.total)}</div>
         <div>${esc(r.nombre)} · <a href="https://wa.me/549${String(r.tel).replace(/\D/g,'').replace(/^0/,'').replace(/^(\d{2,4})15/,'$1').slice(-10)}">${esc(r.tel)}</a></div>
+        ${r.estado==='pendiente' ? `<button class="btn btn-ok" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem" onclick="cobreEfectivo('${r.id}')">💵 Cobré en efectivo</button>` : ''}
       </div>`).join('') || '<div class="nota">No hay kayaks reservados de hoy en adelante.</div>';
     $('app').innerHTML = `<div class="card"><h2>🛶 Kayaks reservados</h2>${items}
-      <div class="nota">Los pendientes se liberan solos a los ${MINUTOS_PENDIENTE} minutos si no suben el comprobante. Para cargar uno a mano (ej. pagó en efectivo a Yami), usá la reserva normal desde <a href="kayak.html">la página de kayaks</a>.</div></div>`;
+      <div class="nota">Los pendientes se liberan solos a los ${MINUTOS_PENDIENTE} minutos si no suben el comprobante. Si pagan en efectivo: hacé la reserva en <a href="kayak.html">la página de kayaks</a> con los datos del cliente, volvé acá y tocá <b>💵 Cobré en efectivo</b> (así no se borra).</div></div>`;
   }
   function entrarAdmin(){ if ($('pass').value === PASS) { adminOk = true; recordarAdmin(); pintarAdmin(); } else alert('Clave incorrecta'); }
+  function cobreEfectivo(id){
+    if (!confirm('¿Ya cobraste este kayak en efectivo?')) return;
+    kayaksRef.doc(id).update({ estado:'pagado', efectivo:true, pagado_ms:Date.now() });
+  }
   function borrar(id){
     if (!confirm('¿Borrar esta reserva de kayak?')) return;
     kayaksRef.doc(id).delete().then(() => comprobantesRef.doc('kayak_' + id).delete().catch(() => {}));

@@ -306,7 +306,7 @@ $('lista').addEventListener('click',async ev=>{const el=ev.target.closest('.del'
 // formulario
 let tipo=null,casa=null;
 function hoy(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-let kTurno,kCant=1;const PRECIO_K={manana:10000,tarde:10000,dia:20000};
+let kTurno,kCant=1;const PRECIO_K={manana:15000,tarde:15000,dia:30000};
 function marcar(){
  $('kayBox').style.display=casa==='kayak'?'block':'none';
  document.querySelectorAll('#kTurno .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===kTurno));

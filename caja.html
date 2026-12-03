@@ -170,8 +170,8 @@ function conectar(){
 function arrancar(modo){
  $('login').style.display='none';$('app').style.display='block';
  $('tabs').style.display='grid';
- if(ADMIN){$('admTag').style.display='inline-block';$('tabs').style.gridTemplateColumns='1fr 1fr 1fr'}
- else{$('tabNeg').style.display='none';$('tabs').style.gridTemplateColumns='1fr 1fr'}
+ if(ADMIN){$('admTag').style.display='inline-block';$('tabs').style.gridTemplateColumns='1fr 1fr 1fr 1fr'}
+ else{$('tabNeg').style.display='none';$('tabs').style.gridTemplateColumns='1fr 1fr 1fr'}
  render();conectar();verTab('lleg');
 }
 $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='Abriendo…';

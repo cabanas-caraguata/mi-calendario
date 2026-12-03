@@ -162,9 +162,9 @@
         ${cantHtml}
         ${total ? `
           <label for="nombre">Tu nombre</label>
-          <input id="nombre" autocomplete="name" value="${esc(nombre)}" placeholder="Nombre y apellido">
+          <input id="nombre" name="name" type="text" autocomplete="name" value="${esc(nombre)}" placeholder="Nombre y apellido">
           <label for="tel">Tu teléfono</label>
-          <input id="tel" type="tel" autocomplete="tel" value="${esc(tel)}" placeholder="Ej: 1155667788">
+          <input id="tel" name="tel" type="tel" autocomplete="tel" value="${esc(tel)}" placeholder="Ej: 1155667788">
           <label for="casa">¿En qué casa están?</label>
           <select id="casa">${['', ...CASAS].map(c => `<option value="${c}" ${c===casa?'selected':''}>${c||'Elegí la casa'}</option>`).join('')}</select>
           <div class="total"><span>Total</span><span>${plata(total)}</span></div>

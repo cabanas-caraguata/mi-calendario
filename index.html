@@ -209,6 +209,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   const WHATSAPP = "541158467707";
+  // Abre la app de WhatsApp directo en el celular (sin pasar por la página de WhatsApp, que asusta a los clientes)
+  const ES_CELU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  function waLink(tel, msg){
+    const t = encodeURIComponent(msg);
+    return ES_CELU ? `whatsapp://send?phone=${tel}&text=${t}` : `https://wa.me/${tel}?text=${t}`;
+  }
   const PASS = "1111";
   const KEY = "caraguata_ocupadas";
   const INFO_URL = "https://cabanas-caraguata.github.io/mi-calendario/bienvenida.html"; // pagina con la info para el cliente que ya señó
@@ -796,7 +802,7 @@
     const nuevaRef=reservasRef.doc();
     const linkConfirmar=CAL_URL+'?confirmar='+nuevaRef.id;
     const msg=`RESERVA ONLINE\n\nHola! Reservé estas fechas desde la web.\n\n${nombreParaMensaje(r.cabId)}\nCapacidad maxima: ${cab.capacidad.replace(/\D/g,'')} personas\nNombre: ${nombre}\nTel: ${telInternacional(tel)}\nEntrada: ${entradaTxt} (${HORA_ENTRADA})\nSalida: ${salidaTxt} (${HORA_SALIDA})\nDias: ${r.dias}\nTotal: ${formatPrecio(r.total)}\nSeña a depositar: ${formatPrecio(r.senia)}\nAlias: ${PAGO.alias}\nTitular: ${PAGO.titular}\n\nCuando pagues, subi el comprobante en este link:\n${CAL_URL}?comprobante=${nuevaRef.id}\nTengo ${MINUTOS_PENDIENTE} minutos para subirlo, si no la reserva se elimina sola.\n⚠️ El comprobante va en el link, no por este chat.`;
-    const waUrl=`https://api.whatsapp.com/send?phone=${WHATSAPP}&text=${encodeURIComponent(msg)}`;
+    const waUrl=waLink(WHATSAPP, msg);
     const guardar=Promise.all([
       nuevaRef.set({
         cabana: cab.nombre, entrada: r.entrada, salida: r.salida, dias: r.dias,
@@ -1130,7 +1136,7 @@
     const f=(k)=>new Date(k+'T00:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'});
     const cab=CABANAS.find(c=>c.nombre===r.cabana);
     const msg=`PAGO DEL RESTO\n\nHola! Ya subí el comprobante de lo que faltaba.\n\n${cab?nombreParaMensaje(cab.id):r.cabana}\nNombre: ${r.nombre||''}\nEntrada: ${f(r.entrada)}\nSalida: ${f(r.salida)}\nMonto: ${formatPrecio(monto)}`;
-    return `https://api.whatsapp.com/send?phone=${WHATSAPP}&text=${encodeURIComponent(msg)}`;
+    return waLink(WHATSAPP, msg);
   }
 
   function restoListo(r, monto){
@@ -1138,10 +1144,10 @@
     document.getElementById('modal-contenido').innerHTML=`
       <h3>✅ ¡Listo! Ya está todo pago</h3>
       <div class="nota" style="font-size:0.95rem;color:#2c241b">Recibimos tu comprobante de ${formatPrecio(monto)}. No tenés que hacer nada más 😊</div>
-      <div class="aviso-comprobante"><div class="titulo">⚠️ Un último paso</div>En WhatsApp tocá <strong>Enviar</strong> para avisarle a Rubén. Si cerraste WhatsApp sin enviar, tocá el botón verde de acá abajo.</div>
+      <div class="aviso-comprobante"><div class="titulo">⚠️ Un último paso</div>En WhatsApp tocá <strong>Enviar</strong> para avisarle a Rubén. Si cerraste WhatsApp sin enviar, tocá el botón verde de acá abajo.<div style="margin-top:6px">Se abre tu WhatsApp con el mensaje ya escrito: solo tocá <strong>Enviar ➤</strong>. Tranqui, <strong>no te vamos a pedir ningún código ni contraseña</strong> 🔒</div></div>
       <a class="btn-ok" href="${waUrl}" style="text-decoration:none;text-align:center;box-sizing:border-box">📲 Avisarle a Rubén por WhatsApp</a>
       <button class="btn-cancelar" onclick="cerrarReserva()">Cerrar</button>`;
-    setTimeout(()=>{ window.location.href=waUrl; }, 1200);
+    setTimeout(()=>{ window.location.href=waUrl; }, 3500);
   }
 
   // Admin: ver el comprobante del resto y marcar que entro la plata
@@ -1321,9 +1327,9 @@
     const cab=CABANAS.find(c=>c.nombre===r.cabana);
     const saldo=Math.max(0,(r.total||0)-senia);
     const msg=`COMPROBANTE ENVIADO\n\nHola! Ya subi el comprobante de la seña.\n\n${cab?nombreParaMensaje(cab.id):r.cabana}\nNombre: ${r.nombre||''}\nEntrada: ${f(r.entrada)}\nSalida: ${f(r.salida)}\nSeña: ${formatPrecio(senia)}\nResto a pagar al llegar: ${formatPrecio(saldo)}`;
-    return `https://api.whatsapp.com/send?phone=${WHATSAPP}&text=${encodeURIComponent(msg)}`;
+    return waLink(WHATSAPP, msg);
   }
-  const AVISO_ENVIAR_WA = `<div class="aviso-comprobante"><div class="titulo">⚠️ Falta un último paso</div>Tu reserva quedó confirmada, pero <strong>Rubén todavía no se enteró</strong>. En WhatsApp tocá <strong>Enviar</strong> para avisarle. Si cerraste WhatsApp sin enviar, tocá el botón verde de acá abajo.</div>`;
+  const AVISO_ENVIAR_WA = `<div class="aviso-comprobante"><div class="titulo">⚠️ Falta un último paso</div>Tu reserva quedó confirmada, pero <strong>Rubén todavía no se enteró</strong>. En WhatsApp tocá <strong>Enviar</strong> para avisarle. Si cerraste WhatsApp sin enviar, tocá el botón verde de acá abajo.<div style="margin-top:6px">Se abre tu WhatsApp con el mensaje ya escrito: solo tocá <strong>Enviar ➤</strong>. Tranqui, <strong>no te vamos a pedir ningún código ni contraseña</strong> 🔒</div></div>`;
 
   function comprobanteListo(r, senia){
     const f=(k)=>new Date(k+'T00:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'});
@@ -1336,7 +1342,7 @@
       <a class="btn-ok" href="${waUrl}" style="text-decoration:none;text-align:center;box-sizing:border-box">📲 Avisarle a Rubén por WhatsApp</a>
       <a class="btn-ok" href="${INFO_URL}" style="text-decoration:none;text-align:center;box-sizing:border-box;background:#2c241b">Ver la info de tu estadía</a>
       <button class="btn-cancelar" onclick="cerrarReserva()">Cerrar</button>`;
-    setTimeout(()=>{ window.location.href=waUrl; }, 1200);
+    setTimeout(()=>{ window.location.href=waUrl; }, 3500);
   }
 
   // Admin: ver el comprobante que subió el cliente
@@ -1581,7 +1587,7 @@
       if(btnWa){
         const nombreMensaje = cab.id==='verde'?'Casa Ver de':cab.id==='roja'?'Casa Ro ja':cab.id==='blanca'?'Casa Blan ca':'Casa Ma rron';
         const msg=`Hola! Quiero consultar disponibilidad para ${nombreMensaje}.\nEntrada: ${formatFecha(sel.entrada)} (desde las ${HORA_ENTRADA})\nSalida: ${formatFecha(sel.salida)} (hasta las ${HORA_SALIDA})\nDias: ${dias}\nTotal estimado: ${formatPrecio(total)}\n\nVer calendario: ${CAL_URL}\n\nEnviado desde la web`;
-        btnWa.href=`https://api.whatsapp.com/send?phone=${WHATSAPP}&text=${encodeURIComponent(msg)}`;
+        btnWa.href=waLink(WHATSAPP, msg);
         // Con la reserva online activa, el botón de consulta no se muestra (si las fechas están libres, reservan directo)
         btnWa.style.display=(RESERVA_ONLINE||admin)?'none':'block';
       }

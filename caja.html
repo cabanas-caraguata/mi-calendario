@@ -351,14 +351,14 @@ $('guardar').onclick=async()=>{
  if(!tipo){$('err').textContent='Tocá arriba: Cobro, Sueldo o Gasto';$('tipos').classList.add('alerta');$('tipos').scrollIntoView({block:'center'});return}
  if(!monto||monto<=0){$('err').textContent='Poné el monto';return}
  if(tipo==='entrada'&&!casa&&!$('det').value.trim()){$('err').textContent='Elegí la casa o kayak';return}
- if(tipo==='entrada'&&casa==='kayak'&&kTurno===undefined){$('err').textContent='Elegí el turno del kayak (o "Ya lo usó")';return}
+ if(tipo==='entrada'&&casa==='kayak'&&kTurno===undefined){$('err').textContent='Elegí el turno del kayak (o "Solo anotar la plata")';return}
  const KREF=firebase.firestore().collection('calendario').doc('_kayaks').collection('items');
  if(tipo==='entrada'&&casa==='kayak'&&kTurno){
   try{const dia=$('fecha').value||hoy();
    const ks=(await KREF.where('fecha','==',dia).get()).docs.map(d=>d.data()).filter(r=>r.estado==='pagado'||(Date.now()-(r.creado_ms||0))<30*60000);
    const usa=t=>ks.filter(r=>r.turno===t||r.turno==='dia').reduce((a,r)=>a+(r.cantidad||1),0);
    const usados=kTurno==='dia'?Math.max(usa('manana'),usa('tarde')):usa(kTurno);
-   if(usados+kCant>2){$('err').textContent='Ese turno ya tiene los kayaks reservados. Elegí otro turno o "Ya lo usó".';return}
+   if(usados+kCant>2){$('err').textContent='Ese turno ya tiene los kayaks reservados. Elegí otro turno.';return}
   }catch(e){$('err').textContent='No pude revisar los kayaks, probá de nuevo';return}
  }
  const det=$('det').value.trim();

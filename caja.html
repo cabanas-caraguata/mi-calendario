@@ -60,11 +60,16 @@ button{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;
 <button class="ok" type="submit">Entrar</button>
 </form>
 <div class="wrap" id="app">
-<div class="tabs" id="tabs"><button class="on" data-v="lleg">📅 Llegadas</button><button data-v="caja">🏡 Caja</button><button data-v="neg" id="tabNeg">📊 Negocio</button></div>
+<div class="tabs" id="tabs"><button class="on" data-v="lleg">📅 Llegadas</button><button data-v="caja">🏡 Caja</button><button data-v="kay">🛶 Kayaks</button><button data-v="neg" id="tabNeg">📊 Negocio</button></div>
 <div id="vLleg" style="display:none">
 <h1>📅 Llegadas · Cabañas Caraguatá</h1>
 <div id="llegLista"><p class="nota">Cargando reservas…</p></div>
 <p class="nota" id="llegNota"></p>
+</div>
+<div id="vKay" style="display:none">
+<h1>🛶 Kayaks reservados</h1>
+<div id="kayLista"><p class="nota">Cargando kayaks…</p></div>
+<p class="nota">Acá ves quién tiene kayak reservado, para tenérselo listo con el chaleco. Si te pagan en efectivo, anotalo en 🏡 Caja → + Agregar → 🛶 Kayak.</p>
 </div>
 <div id="vCaja">
 <h1>🏡 Caja de Yami · Cabañas Caraguatá<span class="adm" id="admTag" style="display:none">admin</span></h1>
@@ -184,10 +189,29 @@ const NOMC={verde:'Casa Verde',blanca:'Casa Blanca',roja:'Casa Roja',marron:'Cas
 const idCasa=n=>{n=String(n||'').toLowerCase();return n.includes('verde')?'verde':n.includes('blanca')?'blanca':n.includes('roja')?'roja':n.includes('marr')?'marron':null};
 const nomMes=k=>{const m=MESES[+k.slice(5)-1];return m[0].toUpperCase()+m.slice(1)+' '+k.slice(2,4)};
 function verTab(v){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('vCaja').style.display=v==='caja'?'block':'none';$('vNeg').style.display=v==='neg'?'block':'none';$('vLleg').style.display=v==='lleg'?'block':'none';
+ $('vCaja').style.display=v==='caja'?'block':'none';$('vNeg').style.display=v==='neg'?'block':'none';$('vLleg').style.display=v==='lleg'?'block':'none';$('vKay').style.display=v==='kay'?'block':'none';if(v==='kay')cargarKay();
  $('fab').style.display=(v==='caja'&&ADMIN)?'block':'none';
  if(v==='neg'||v==='lleg'){if(!resUnsub)cargarRes();if(v==='neg')negocio();else llegadas()}}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)verTab(b.dataset.v)};
+let KAY=null,kayUnsub=null;
+const TURNO_TXT={manana:'Mañana (8 a 13)',tarde:'Tarde (13 a 18)',dia:'Día completo (8 a 18)'};
+function cargarKay(){
+ if(kayUnsub){kayLista();return}
+ try{kayUnsub=firebase.firestore().collection('calendario').doc('_kayaks').collection('items').onSnapshot(s=>{KAY=s.docs.map(d=>({...d.data(),_id:d.id}));kayLista()},()=>{$('kayLista').innerHTML='<p class="nota">No se pudieron leer los kayaks</p>'})}
+ catch(e){$('kayLista').innerHTML='<p class="nota">No se pudieron leer los kayaks</p>'}}
+function kayLista(){
+ if(!KAY){$('kayLista').innerHTML='<p class="nota">Cargando kayaks…</p>';return}
+ const h=hoy();
+ const vale=r=>r.estado==='pagado'||(r.estado==='pendiente'&&Date.now()-(r.creado_ms||0)<30*60000);
+ const lista=KAY.filter(r=>r.fecha&&r.fecha>=h&&vale(r)).sort((a,b)=>(a.fecha+(a.turno==='tarde'?'2':'1')).localeCompare(b.fecha+(b.turno==='tarde'?'2':'1')));
+ if(!lista.length){$('kayLista').innerHTML='<p class="nota">No hay kayaks reservados de hoy en adelante.</p>';return}
+ let html='',dia='';
+ lista.forEach(r=>{
+  if(r.fecha!==dia){dia=r.fecha;html+='<h2>'+(dia===h?'Hoy · ':'')+fLarga(dia)+'</h2>'}
+  const est=r.estado==='pagado'?(r.efectivo?'💵 cobrado en efectivo':'✅ pagado'):'<span class="pend">esperando el pago</span>';
+  html+='<div class="rcard" style="border-left-color:#2f7fb8"><h4>🛶 '+(r.cantidad||1)+' kayak'+((r.cantidad||1)>1?'s':'')+' · '+(TURNO_TXT[r.turno]||esc(r.turno||''))+'</h4>'+
+   (r.nombre?'<div>👤 '+esc(r.nombre)+'</div>':'')+(r.casa?'<div>🏡 '+esc(r.casa)+'</div>':'')+'<div>'+est+'</div></div>'});
+ $('kayLista').innerHTML=html}
 function cargarRes(){
  try{const r=firebase.firestore().collection('calendario').doc('_reservas').collection('items');
   resUnsub=r.onSnapshot(s=>{RES=s.docs.map(d=>({...d.data(),_id:d.id}));negocio();llegadas()},()=>{$('nRes').textContent='No se pudieron leer las reservas'})}

@@ -277,7 +277,12 @@
   }
 
   // ---------- Rubén y Yami (?admin) ----------
-  let adminOk = false;
+  // Recuerda la clave 30 días en este teléfono (igual que el calendario y el registro)
+  const ADMIN_KEY = 'admin_hasta';
+  const HORAS_ADMIN = 24 * 30;
+  function adminGuardado(){ try{ return Date.now() < Number(localStorage.getItem(ADMIN_KEY)||0); }catch(e){ return false; } }
+  function recordarAdmin(){ try{ localStorage.setItem(ADMIN_KEY, String(Date.now()+HORAS_ADMIN*3600000)); }catch(e){} }
+  let adminOk = adminGuardado();
   function pintarAdmin(){
     if (!adminOk) {
       $('app').innerHTML = `<div class="card"><h2>Reservas de kayaks</h2>
@@ -298,7 +303,7 @@
     $('app').innerHTML = `<div class="card"><h2>🛶 Kayaks reservados</h2>${items}
       <div class="nota">Los pendientes se liberan solos a los ${MINUTOS_PENDIENTE} minutos si no suben el comprobante. Para cargar uno a mano (ej. pagó en efectivo a Yami), usá la reserva normal desde <a href="kayak.html">la página de kayaks</a>.</div></div>`;
   }
-  function entrarAdmin(){ if ($('pass').value === PASS) { adminOk = true; pintarAdmin(); } else alert('Clave incorrecta'); }
+  function entrarAdmin(){ if ($('pass').value === PASS) { adminOk = true; recordarAdmin(); pintarAdmin(); } else alert('Clave incorrecta'); }
   function borrar(id){
     if (!confirm('¿Borrar esta reserva de kayak?')) return;
     kayaksRef.doc(id).delete().then(() => comprobantesRef.doc('kayak_' + id).delete().catch(() => {}));

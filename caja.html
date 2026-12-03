@@ -96,8 +96,11 @@ button{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;
 <div class="tiles" id="tipos"><button class="tile" data-t="entrada"><span>🟢</span>Cobro</button><button class="tile" data-t="sueldo"><span>🔴</span>Sueldo</button><button class="tile" data-t="gasto"><span>🟠</span>Gasto</button></div>
 <div id="casaBox"><div class="lab">¿De dónde?</div>
 <div class="chips" id="casasSel"><button class="chip" data-c="roja">Roja</button><button class="chip" data-c="verde">Verde</button><button class="chip" data-c="marrón">Marrón</button><button class="chip" data-c="blanca">Blanca</button><button class="chip" data-c="kayak">🛶 Kayak</button></div></div>
+<div id="kayBox" style="display:none"><div class="lab">¿Qué turno de kayak? (así queda reservado en la página)</div>
+<div class="chips" id="kTurno"><button class="chip" data-k="manana">Mañana (8 a 13)</button><button class="chip" data-k="tarde">Tarde (13 a 18)</button><button class="chip" data-k="dia">Día completo</button><button class="chip" data-k="">Ya lo usó</button></div>
+<div class="lab">¿Cuántos kayaks?</div><div class="chips" id="kCant"><button class="chip" data-n="1">1</button><button class="chip" data-n="2">2</button></div></div>
 <div class="lab">Monto ($)</div><input id="monto" inputmode="numeric" placeholder="ej. 70000">
-<div class="lab">Detalle (opcional)</div><input id="det" placeholder="ej. combustible">
+<div class="lab">Detalle (opcional)</div><input id="det" placeholder="ej. combustible / nombre del que alquila">
 <div class="lab">Fecha</div><input id="fecha" type="date">
 <div class="err" id="err"></div>
 <div class="acc"><button id="cancel">Cancelar</button><button class="okv" id="guardar">Guardar</button></div>
@@ -303,25 +306,43 @@ $('lista').addEventListener('click',async ev=>{const el=ev.target.closest('.del'
 // formulario
 let tipo=null,casa=null;
 function hoy(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function marcar(){document.querySelectorAll('#tipos .tile').forEach(b=>b.classList.toggle('on',b.dataset.t===tipo));
+let kTurno,kCant=1;const PRECIO_K={manana:10000,tarde:10000,dia:20000};
+function marcar(){
+ $('kayBox').style.display=casa==='kayak'?'block':'none';
+ document.querySelectorAll('#kTurno .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===kTurno));
+ document.querySelectorAll('#kCant .chip').forEach(b=>b.classList.toggle('on',Number(b.dataset.n)===kCant));document.querySelectorAll('#tipos .tile').forEach(b=>b.classList.toggle('on',b.dataset.t===tipo));
  document.querySelectorAll('#casasSel .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===casa));
  $('casaBox').style.display=tipo==='entrada'||tipo===null?'block':'none'}
-$('fab').onclick=()=>{tipo=null;casa=null;$('monto').value='';$('det').value='';$('fecha').value=hoy();$('err').textContent='';$('tipos').classList.remove('alerta');marcar();$('bg').style.display='flex'};
+$('fab').onclick=()=>{tipo=null;casa=null;kTurno=undefined;kCant=1;$('monto').value='';$('det').value='';$('fecha').value=hoy();$('err').textContent='';$('tipos').classList.remove('alerta');marcar();$('bg').style.display='flex'};
 $('tipos').onclick=e=>{const b=e.target.closest('.tile');if(b){tipo=b.dataset.t;$('tipos').classList.remove('alerta');$('err').textContent='';marcar()}};
 $('casasSel').onclick=e=>{const b=e.target.closest('.chip');if(b){casa=b.dataset.c;tipo='entrada';$('tipos').classList.remove('alerta');$('err').textContent='';marcar()}};
+$('kTurno').onclick=e=>{const b=e.target.closest('.chip');if(b){kTurno=b.dataset.k;if(kTurno)$('monto').value=PRECIO_K[kTurno]*kCant;$('err').textContent='';marcar()}};
+$('kCant').onclick=e=>{const b=e.target.closest('.chip');if(b){kCant=Number(b.dataset.n);if(kTurno)$('monto').value=PRECIO_K[kTurno]*kCant;marcar()}};
 $('cancel').onclick=()=>{$('bg').style.display='none'};
 $('guardar').onclick=async()=>{
  const monto=Math.round(Number(String($('monto').value).replace(/[.\s$]/g,'').replace(',','.')));
  if(!tipo){$('err').textContent='Tocá arriba: Cobro, Sueldo o Gasto';$('tipos').classList.add('alerta');$('tipos').scrollIntoView({block:'center'});return}
  if(!monto||monto<=0){$('err').textContent='Poné el monto';return}
  if(tipo==='entrada'&&!casa&&!$('det').value.trim()){$('err').textContent='Elegí la casa o kayak';return}
+ if(tipo==='entrada'&&casa==='kayak'&&kTurno===undefined){$('err').textContent='Elegí el turno del kayak (o "Ya lo usó")';return}
+ const KREF=firebase.firestore().collection('calendario').doc('_kayaks').collection('items');
+ if(tipo==='entrada'&&casa==='kayak'&&kTurno){
+  try{const dia=$('fecha').value||hoy();
+   const ks=(await KREF.where('fecha','==',dia).get()).docs.map(d=>d.data()).filter(r=>r.estado==='pagado'||(Date.now()-(r.creado_ms||0))<30*60000);
+   const usa=t=>ks.filter(r=>r.turno===t||r.turno==='dia').reduce((a,r)=>a+(r.cantidad||1),0);
+   const usados=kTurno==='dia'?Math.max(usa('manana'),usa('tarde')):usa(kTurno);
+   if(usados+kCant>2){$('err').textContent='Ese turno ya tiene los kayaks reservados. Elegí otro turno o "Ya lo usó".';return}
+  }catch(e){$('err').textContent='No pude revisar los kayaks, probá de nuevo';return}
+ }
  const det=$('det').value.trim();
  const nota=tipo==='entrada'?[casa,det].filter(Boolean).join(' '):(det||(tipo==='sueldo'?'sueldo':'gasto'));
  const x={d:$('fecha').value||hoy(),e:tipo==='entrada'?monto:(tipo==='gasto'?-monto:0),s:tipo==='sueldo'?monto:0,n:nota,creado:Date.now()};
  $('guardar').disabled=true;$('err').textContent='Guardando…';
  try{const iv=crypto.getRandomValues(new Uint8Array(12));
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},CLAVE,new TextEncoder().encode(JSON.stringify(x)));
-  await db.add({i:b64(iv),c:b64(c),t:Date.now()});$('bg').style.display='none'}
+  await db.add({i:b64(iv),c:b64(c),t:Date.now()});
+  if(tipo==='entrada'&&casa==='kayak'&&kTurno){try{await KREF.add({fecha:x.d,turno:kTurno,cantidad:kCant,nombre:det||'Pagó en efectivo a Yami',tel:'',casa:'',total:monto,estado:'pagado',efectivo:true,desde:'caja',creado_ms:Date.now()})}catch(e){alert('Se anotó en la caja, pero no se pudo reservar el kayak en la página. Avisale a Rubén.')}}
+  $('bg').style.display='none'}
  catch(e){$('err').textContent='No se pudo guardar, probá de nuevo'}
  $('guardar').disabled=false};
 </script></body></html>

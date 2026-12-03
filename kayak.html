@@ -298,7 +298,7 @@
         <div class="tit">${fechaLinda(r.fecha)} · ${TURNOS[r.turno].nombre}
           <span class="pill ${r.estado==='pagado'?'pag':'pen'}">${r.estado==='pagado'?'Pagado':'Pendiente'}</span></div>
         <div>${r.cantidad} kayak${r.cantidad>1?'s':''} · ${esc(r.casa)} · ${plata(r.total)}</div>
-        <div>${esc(r.nombre)} · <a href="https://wa.me/549${String(r.tel).replace(/\D/g,'').replace(/^0/,'').replace(/^(\d{2,4})15/,'$1').slice(-10)}">${esc(r.tel)}</a></div>
+        <div>${esc(r.nombre)}${r.tel ? ' · '+`<a href="https://wa.me/549${String(r.tel).replace(/\D/g,'').replace(/^0/,'').replace(/^(\d{2,4})15/,'$1').slice(-10)}">${esc(r.tel)}</a>` : ''}${r.efectivo ? ' · 💵 efectivo' : ''}</div>
         ${r.estado==='pendiente' ? `<button class="btn btn-ok" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem" onclick="cobreEfectivo('${r.id}')">💵 Cobré en efectivo</button>` : ''}
       </div>`).join('') || '<div class="nota">No hay kayaks reservados de hoy en adelante.</div>';
     $('app').innerHTML = `<div class="card"><h2>🛶 Kayaks reservados</h2>${items}

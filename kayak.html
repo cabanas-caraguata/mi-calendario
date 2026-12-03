@@ -167,6 +167,7 @@
           <input id="tel" name="tel" type="tel" autocomplete="tel" value="${esc(tel)}" placeholder="Ej: 1155667788">
           <label for="casa">¿En qué casa están?</label>
           <select id="casa">${['', ...CASAS].map(c => `<option value="${c}" ${c===casa?'selected':''}>${c||'Elegí la casa'}</option>`).join('')}</select>
+          <div style="background:#fff4e5;border:1px solid #f0c27b;border-radius:10px;padding:0.7rem 0.9rem;margin:0.8rem 0;font-size:0.9rem;line-height:1.45"><b>⚠️ Cuidá el kayak</b><br>👉 No claves los remos en el fondo ni los uses para empujarte contra la costa: se rompen.<br>👉 El chaleco salvavidas es obligatorio todo el tiempo.<br>👉 Si se rompe o se pierde algo, se cobra el arreglo o la reposición.</div>
           <div class="total"><span>Total</span><span>${plata(total)}</span></div>
           <div id="error" class="err"></div>
           <button class="btn btn-ok" id="btn-reservar" onclick="reservar()">Reservar y pagar</button>` : ''}

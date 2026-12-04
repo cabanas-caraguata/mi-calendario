@@ -311,7 +311,7 @@
       return;
     }
 
-    const ordenadas = [...reservas].sort((a,b)=> (a.entrada||'').localeCompare(b.entrada||''));
+    let ordenadas = [...reservas].sort((a,b)=> (a.entrada||'').localeCompare(b.entrada||''));
     const superpuestos = detectarSuperposiciones(ordenadas);
 
     const totalG = reservas.reduce((s,r)=>s+r.total,0);
@@ -334,6 +334,11 @@
     const hoy = _h.getFullYear()+'-'+String(_h.getMonth()+1).padStart(2,'0')+'-'+String(_h.getDate()).padStart(2,'0');
     // Las que esperan el okay de Rubén (sin comprobante o con pago sin revisar) van fijas arriba de todo
     const aRevisar = r => r.estado==='pendiente' || r.pago_verificado===false || r.resto_verificado===false;
+    // Reservas online que el cliente está haciendo AHORA y todavía no subió el comprobante: no se muestran
+    // (las fechas igual quedan bloqueadas en el calendario; si no suben el comprobante, se borran solas)
+    const enCurso = r => r.estado==='pendiente' && !r.comprobante_subido && r.creado_ms && (Date.now()-r.creado_ms) < 40*60000;
+    const reservandoAhora = ordenadas.filter(enCurso);
+    ordenadas = ordenadas.filter(r => !enCurso(r));
     const paraRevisar = ordenadas.filter(aRevisar);
     const resto = ordenadas.filter(r => !aRevisar(r));
     // Reservas online ya confirmadas a las que todavía no les mandaste el mensaje a Yami: van arriba hasta que toques "Mensaje para Yami"
@@ -383,6 +388,7 @@
         </div>`;
     };
     lista.innerHTML =
+      (reservandoAhora.length ? '<div class="vacio">🕐 '+(reservandoAhora.length===1?'Alguien está':reservandoAhora.length+' personas están')+' reservando ahora (todavía sin comprobante). Aparece acá cuando lo suba.</div>' : '') +
       (paraRevisar.length ? '<div class="separador separador-alerta">⏳ Para revisar</div>' + paraRevisar.map(tarjeta).join('') : '') +
       (faltaYami.length ? '<div class="separador separador-alerta">🏠 Falta avisar a Yami</div>' + faltaYami.map(tarjeta).join('') : '') +
       (faltaCobrar.length ? '<div class="separador separador-alerta">⚠️ Falta cobrar</div>' + faltaCobrar.map(tarjeta).join('') : '') +

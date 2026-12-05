@@ -173,7 +173,7 @@ function arrancar(modo){
  $('tabs').style.display='grid';
  if(ADMIN){$('admTag').style.display='inline-block';$('tabs').style.gridTemplateColumns='1fr 1fr 1fr 1fr'}
  else{$('tabNeg').style.display='none';$('tabs').style.gridTemplateColumns='1fr 1fr 1fr'}
- render();conectar();verTab('lleg');
+ render();conectar();verTab('lleg');if(ADMIN)cargarKay();
 }
 $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='Abriendo…';
  try{const m=await entrar($('pw').value);try{localStorage.setItem('cajaYami',$('pw').value)}catch(_){}arrancar(m)}
@@ -211,8 +211,16 @@ function kayLista(){
   if(r.fecha!==dia){dia=r.fecha;html+='<h2>'+(dia===h?'Hoy · ':'')+fLarga(dia)+'</h2>'}
   const est=r.estado==='pagado'?(r.efectivo?'💵 cobrado en efectivo':'✅ pagado'):'<span class="pend">esperando el pago</span>';
   html+='<div class="rcard" style="border-left-color:#2f7fb8"><h4>🛶 '+(r.cantidad||1)+' kayak'+((r.cantidad||1)>1?'s':'')+' · '+(TURNO_TXT[r.turno]||esc(r.turno||''))+'</h4>'+
-   (r.nombre?'<div>👤 '+esc(r.nombre)+'</div>':'')+(r.casa?'<div>🏡 '+esc(r.casa)+'</div>':'')+'<div>'+est+'</div></div>'});
- $('kayLista').innerHTML=html}
+   (r.nombre?'<div>👤 '+esc(r.nombre)+'</div>':'')+(r.casa?'<div>🏡 '+esc(r.casa)+'</div>':'')+(r.total?'<div>💰 '+fmt(+r.total)+'</div>':'')+'<div>'+est+'</div>'+
+   ((ADMIN&&r.comprobante_subido)?'<button class="chip" style="margin-top:8px" onclick="verCompK(\''+r._id+'\')">👁 Ver comprobante</button>':'')+'</div>'});
+ $('kayLista').innerHTML=html;try{if(ADMIN)negocio()}catch(e){}}
+async function verCompK(id){
+ let a=null;try{const d=await firebase.firestore().collection('calendario').doc('_comprobantes').collection('items').doc('kayak_'+id).get();if(d.exists)a=d.data()}catch(e){}
+ if(!a||!a.data){alert('No encontré el comprobante.');return}
+ if(a.tipo==='pdf'||/^data:application\/pdf/.test(a.data)){try{const b=atob(a.data.split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const l=document.createElement('a');l.href=url;l.download=(a.nombre||'comprobante.pdf');l.target='_blank';document.body.appendChild(l);l.click();l.remove()}catch(e){alert('No se pudo abrir el PDF.')}return}
+ const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px';
+ v.innerHTML='<div style="background:#fff;border-radius:12px;padding:12px;max-width:520px;width:100%;max-height:90vh;overflow:auto"><img src="'+a.data+'" style="width:100%;border-radius:8px"><button class="chip" style="margin-top:10px;width:100%">Cerrar</button></div>';
+ v.onclick=()=>v.remove();document.body.appendChild(v)}
 function cargarRes(){
  try{const r=firebase.firestore().collection('calendario').doc('_reservas').collection('items');
   resUnsub=r.onSnapshot(s=>{RES=s.docs.map(d=>({...d.data(),_id:d.id}));negocio();llegadas()},()=>{$('nRes').textContent='No se pudieron leer las reservas'})}
@@ -467,6 +475,7 @@ function datosMes(){
  movs.filter(x=>x.d&&x.tipo==='entrada').forEach(x=>{const k=x.d.slice(0,7);const n=x.n.toLowerCase();
   if(n.includes('kayak')){add(k).kayak+=x.m;return}
   const c=idCasa(n);if(c&&porMes[k]){porMes[k].yami[c]=(porMes[k].yami[c]||0)+x.m}});
+ (KAY||[]).filter(r=>r.estado==='pagado'&&r.desde!=='caja'&&r.fecha).forEach(r=>{add(String(r.fecha).slice(0,7)).kayak+=(+r.total||0)});
  return porMes;
 }
 function negocio(){

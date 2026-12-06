@@ -1545,7 +1545,7 @@
         if(!esOc){
           if(!sel.entrada){sel.entrada=f;sel.salida=null;}
           else if(!sel.salida){
-            if(clave(f)===clave(sel.entrada)){ if(!admin && !unDiaPermitido(cabId,f)){ alert('La estadía mínima es de 2 días 😊 Tocá una fecha de salida más adelante.'); } else { sel.salida=f; } }
+            if(clave(f)===clave(sel.entrada)){ if(!admin && !unDiaPermitido(cabId,f)){ alert((f.getDay()>=1&&f.getDay()<=5) ? 'La estadía mínima es de 2 días 😊 Un solo día (de lunes a viernes) se puede reservar recién 3 días antes, porque primero priorizamos las estadías más largas. Elegí una fecha de salida más adelante, o volvé a mirar cerca de la fecha.' : 'La estadía mínima es de 2 días 😊 Tocá una fecha de salida más adelante.'); } else { sel.salida=f; } }
             else if(f>sel.entrada){ if(hayOcupadoEnRango(cabId,sel.entrada,f)){alert("Hay dias ocupados en ese rango.");sel.entrada=null;sel.salida=null;}else{sel.salida=f;} }
             else{sel.entrada=f;sel.salida=null;}
           } else{

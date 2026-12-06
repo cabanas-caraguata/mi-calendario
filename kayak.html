@@ -63,6 +63,7 @@
 <script>
   // ---- Configuración (cambiar acá) ----
   const WHATSAPP = "541158467707";
+  const WHATSAPP_YAMI = "5491133652352"; // el aviso del kayak le llega directo a Yami, que es la que lo entrega
   const PASS = "1111";
   const TOTAL_KAYAKS = 2;
   const PRECIO = { manana: 15000, tarde: 15000, dia: 30000 };   // por kayak
@@ -266,15 +267,15 @@
   }
   function pintarListo(){
     const r = reservaActual;
-    const msg = `KAYAK RESERVADO\n\nHola! Ya pagué y subí el comprobante del kayak.\n\nNombre: ${r.nombre}\n${r.casa}\nDía: ${fechaLinda(r.fecha)}\nTurno: ${TURNOS[r.turno].nombre} (${TURNOS[r.turno].horas})\nKayaks: ${r.cantidad}\nTotal pagado: ${plata(r.total)}`;
+    const msg = `KAYAK RESERVADO\n\n¡Hola Yami! Ya pagué y subí el comprobante del kayak.\n\nNombre: ${r.nombre}\n${r.casa}\nDía: ${fechaLinda(r.fecha)}\nTurno: ${TURNOS[r.turno].nombre} (${TURNOS[r.turno].horas})\nKayaks: ${r.cantidad}\nTotal pagado: ${plata(r.total)}`;
     const t = encodeURIComponent(msg);
-    const wa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? `whatsapp://send?phone=${WHATSAPP}&text=${t}` : `https://wa.me/${WHATSAPP}?text=${t}`;
+    const wa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? `whatsapp://send?phone=${WHATSAPP_YAMI}&text=${t}` : `https://wa.me/${WHATSAPP_YAMI}?text=${t}`;
     $('app').innerHTML = `
       <div class="card">
         <h2>✅ ¡Kayak reservado!</h2>
         <div class="ok-box">${resumen(r)}</div>
-        <div class="nota">El día del kayak, Yami te lo deja listo con el chaleco salvavidas. ¡A disfrutar del arroyo! 🌿</div>
-        <a class="btn btn-ok" href="${wa}">📲 Último paso: avisale a Rubén por WhatsApp</a>
+        <div class="nota">Mandale este mensaje a Yami, la casera, así te deja el kayak listo con el chaleco salvavidas. ¡A disfrutar del arroyo! 🌿</div>
+        <a class="btn btn-ok" href="${wa}">📲 Último paso: avisale a Yami por WhatsApp</a>
         <div class="nota">Se abre tu WhatsApp con el mensaje ya escrito: solo tocá <b>Enviar ➤</b>. Tranqui, no te vamos a pedir ningún código ni contraseña 🔒</div>
       </div>`;
   }

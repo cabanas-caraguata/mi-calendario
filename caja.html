@@ -484,7 +484,7 @@ function negocio(){
  if(!ks.length){$('nRes').textContent='Todavía no hay reservas';return}
  const hoyK=new Date().toISOString().slice(0,7);
  if(!mesSel||(mesSel!=='todo'&&!pm[mesSel]))mesSel=ks.includes(hoyK)?hoyK:ks[ks.length-1];
- $('meses').innerHTML='<button data-k="todo" class="'+(mesSel==='todo'?'on':'')+'">⭐ Todo</button>'+ks.map(k=>'<button data-k="'+k+'" class="'+(k===mesSel?'on':'')+'">'+nomMes(k)+'</button>').join('');
+ $('meses').innerHTML='<button data-k="todo" class="'+(mesSel==='todo'?'on':'')+'">⭐ Todo</button>'+ks.slice().reverse().map(k=>'<button data-k="'+k+'" class="'+(k===mesSel?'on':'')+'">'+nomMes(k)+'</button>').join('');
  let m;
  if(mesSel==='todo'){m={fact:0,senia:0,lleg:0,falta:0,n:0,kayak:0,casas:{},yami:{}};
   ks.forEach(k=>{const x=pm[k];['fact','senia','lleg','falta','n','kayak'].forEach(f=>m[f]+=x[f]);

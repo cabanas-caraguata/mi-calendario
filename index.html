@@ -417,6 +417,10 @@
     if (SIN_DIA_SUELTO.includes(clave(f))) return false;
     if (bloqueDe(f)) return true;
     if (DIA_SUELTO_SIEMPRE.includes(clave(f))) return true;
+    // Día "de clavo" (pedido de Rubén, 6/12/2026): si el día de antes o el de después ya está ocupado en esa casa,
+    // ese día se puede alquilar solo, aunque falte mucho (si no, se pierde: por ejemplo un viernes con el finde ya alquilado)
+    const ocpC = (ocupadas && ocupadas[cabId]) || [];
+    if (ocpC.includes(clave(sumarDias(f, -1))) || ocpC.includes(clave(sumarDias(f, 1)))) return true;
     const hoy = new Date(); const h0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
     const faltan = Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()) - h0) / 86400000);
     return faltan >= 0 && faltan <= DIAS_ULTIMO_MOMENTO;

@@ -541,16 +541,18 @@ function negocio(){
  const pm=datosMes();const ks=Object.keys(pm).filter(k=>k>='2025-01').sort();
  if(!ks.length){$('nRes').textContent='Todavía no hay reservas';return}
  const hoyK=new Date().toISOString().slice(0,7);
- if(!mesSel||(mesSel!=='todo'&&!pm[mesSel]))mesSel=ks.includes(hoyK)?hoyK:ks[ks.length-1];
- $('meses').innerHTML='<button data-k="todo" class="'+(mesSel==='todo'?'on':'')+'">⭐ Todo</button>'+ks.slice().reverse().map(k=>'<button data-k="'+k+'" class="'+(k===mesSel?'on':'')+'">'+nomMes(k)+'</button>').join('');
+ const anios=[...new Set(ks.map(k=>k.slice(0,4)))];const esAnio=x=>/^a\d{4}$/.test(x||'');
+ if(!mesSel||(mesSel!=='todo'&&!esAnio(mesSel)&&!pm[mesSel]))mesSel=ks.includes(hoyK)?hoyK:ks[ks.length-1];
+ $('meses').innerHTML='<button data-k="todo" class="'+(mesSel==='todo'?'on':'')+'">⭐ Todo</button>'+anios.slice().reverse().map(a=>'<button data-k="a'+a+'" class="'+(mesSel==='a'+a?'on':'')+'">📅 '+a+' completo</button>').join('')+ks.slice().reverse().map(k=>'<button data-k="'+k+'" class="'+(k===mesSel?'on':'')+'">'+nomMes(k)+'</button>').join('');
  let m;
- if(mesSel==='todo'){m={fact:0,senia:0,lleg:0,falta:0,n:0,kayak:0,casas:{},yami:{}};
-  ks.forEach(k=>{const x=pm[k];['fact','senia','lleg','falta','n','kayak'].forEach(f=>m[f]+=x[f]);
+ const grupo=mesSel==='todo'||esAnio(mesSel);const ksSel=mesSel==='todo'?ks:ks.filter(k=>'a'+k.slice(0,4)===mesSel);
+ if(grupo){m={fact:0,senia:0,lleg:0,falta:0,n:0,kayak:0,casas:{},yami:{}};
+  ksSel.forEach(k=>{const x=pm[k];['fact','senia','lleg','falta','n','kayak'].forEach(f=>m[f]+=x[f]);
    Object.entries(x.casas).forEach(([c,v])=>{const y=m.casas[c]=m.casas[c]||{fact:0,senia:0,lleg:0,falta:0,n:0,dias:0};Object.keys(y).forEach(f=>y[f]+=v[f]||0)});
    Object.entries(x.yami).forEach(([c,v])=>m.yami[c]=(m.yami[c]||0)+v)})}
  else m=pm[mesSel];
- $('nTot').textContent=fmt(m.fact+m.kayak);$('nRes').textContent=m.n+' reservas '+(mesSel==='todo'?'en total':'en '+MESES[+mesSel.slice(5)-1]);
- $('nTotLab').textContent=mesSel==='todo'?'Total de todo (casas + kayak)':'Total del mes (casas + kayak)';
+ $('nTot').textContent=fmt(m.fact+m.kayak);$('nRes').textContent=m.n+' reservas '+(mesSel==='todo'?'en total':esAnio(mesSel)?'en '+mesSel.slice(1)+' (promedio por mes: '+fmt(Math.round((m.fact+m.kayak)/ksSel.length))+')':'en '+MESES[+mesSel.slice(5)-1]);
+ $('nTotLab').textContent=mesSel==='todo'?'Total de todo (casas + kayak)':esAnio(mesSel)?'Total de '+mesSel.slice(1)+' (casas + kayak)':'Total del mes (casas + kayak)';
  $('nPlata').innerHTML=[['💰 Facturado casas',m.fact],['🛶 Kayak',m.kayak],['🟢 Señas a tu cuenta',m.senia],['🏡 Pagado al llegar',m.lleg],['⏳ Falta cobrar',m.falta]]
   .map(([a,v])=>'<div class="casa"><span>'+a+'</span><b>'+fmt(v)+'</b></div>').join('');
  $('nCasas').innerHTML=Object.keys(NOMC).map(c=>{const x=m.casas[c]||{fact:0,senia:0,lleg:0,falta:0,n:0,dias:0};const y=m.yami[c]||0;

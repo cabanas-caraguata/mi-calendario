@@ -1021,8 +1021,9 @@
       m+=`\nSeña: ${formatPrecio(senia)}\nResto a pagar: ${formatPrecio(Math.max(0,(r.total||0)-senia))}`;
       return m;
     }).join('\n\n');
-    window.open('https://api.whatsapp.com/send?phone=541158467707&text='+encodeURIComponent(msg),'_blank');
+    // Primero se guarda la marca y después se abre WhatsApp: si se abre antes, el celular deja la página en pausa y a veces la marca no se guardaba (7/12/2026)
     grupo.forEach(r=>reservasRef.doc(r.id).update({ yami_avisado:true }).catch(()=>{}));
+    window.open('https://api.whatsapp.com/send?phone=541158467707&text='+encodeURIComponent(msg),'_blank');
   }
 
   // Mensaje que se le manda al cliente cuando se confirma la reserva (editable)
@@ -1207,8 +1208,9 @@
     const r=reservas.find(x=>x.id===id); if(!r||!r.tel) return;
     const senia=(seniaForzada!==undefined)?seniaForzada:(r.senia||0);
     const num=r.tel.replace(/\D/g,'').replace(/^(00)?54/,'');
-    window.open('https://api.whatsapp.com/send?phone=54'+num+'&text='+encodeURIComponent(mensajeConfirmacion(r,senia)),'_blank');
+    // Primero se guarda la marca y después se abre WhatsApp: si se abre antes, el celular deja la página en pausa y a veces la marca no se guardaba (7/12/2026)
     reservasRef.doc(id).update({ cliente_avisado:true }).catch(()=>{});
+    window.open('https://api.whatsapp.com/send?phone=54'+num+'&text='+encodeURIComponent(mensajeConfirmacion(r,senia)),'_blank');
   }
 
   // ---------------------------------------------------------------

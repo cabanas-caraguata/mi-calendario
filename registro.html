@@ -154,8 +154,9 @@
       m += `\nSeña: ${formatPrecio(r.senia||0)}\nResto a pagar: ${formatPrecio(Math.max(0,saldoDe(r)))}`;
       return m;
     }).join('\n\n');
-    window.open('https://api.whatsapp.com/send?phone=541158467707&text='+encodeURIComponent(msg),'_blank');
+    // Primero se guarda la marca y después se abre WhatsApp: si se abre antes, el celular deja la página en pausa y a veces la marca no se guardaba (7/12/2026)
     grupo.forEach(r => reservasRef.doc(r.id).update({ yami_avisado:true }).catch(()=>{}));
+    window.open('https://api.whatsapp.com/send?phone=541158467707&text='+encodeURIComponent(msg),'_blank');
   }
 
   function fechaCorta(fechaStr){
@@ -278,8 +279,9 @@
   }
   function avisarCliente(id){
     const r = reservas.find(x=>x.id===id); if(!r || !r.tel) return;
-    window.open('https://api.whatsapp.com/send?phone=' + telWhatsApp(r.tel) + '&text=' + encodeURIComponent(mensajeConfirmacion(r, r.senia||0)), '_blank');
+    // Primero se guarda la marca y después se abre WhatsApp: si se abre antes, el celular deja la página en pausa y a veces la marca no se guardaba (7/12/2026)
     reservasRef.doc(id).update({ cliente_avisado:true }).catch(()=>{});
+    window.open('https://api.whatsapp.com/send?phone=' + telWhatsApp(r.tel) + '&text=' + encodeURIComponent(mensajeConfirmacion(r, r.senia||0)), '_blank');
   }
   // Marca la reserva como avisada (cliente y Yami) sin abrir WhatsApp
   function yaAvisado(id){

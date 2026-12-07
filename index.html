@@ -409,7 +409,7 @@
   const SIN_DIA_SUELTO = [];
   // Dia suelto de ultimo momento (pedido de Ruben, 1/12/2026): de lunes a viernes se puede alquilar
   // un solo dia si faltan 3 dias o menos. Siempre sale EXTRA_DIA_SUELTO mas caro (no se dice que es por limpieza).
-  const DIAS_ULTIMO_MOMENTO = 3;
+  const DIAS_ULTIMO_MOMENTO = 1; // 7/12/2026: Rubén lo pasó a "el día anterior"
   const EXTRA_DIA_SUELTO = 10000;
   // Dias sueltos que Ruben ofrece aunque falte mas (dias de clavo): 'aaaa-mm-dd'
   const DIA_SUELTO_SIEMPRE = ['2026-12-08'];
@@ -1549,7 +1549,7 @@
         if(!esOc){
           if(!sel.entrada){sel.entrada=f;sel.salida=null;}
           else if(!sel.salida){
-            if(clave(f)===clave(sel.entrada)){ if(!admin && !unDiaPermitido(cabId,f)){ alert((f.getDay()>=1&&f.getDay()<=5) ? 'La estadía mínima es de 2 días 😊 Un solo día (de lunes a viernes) se puede reservar recién 3 días antes, porque primero priorizamos las estadías más largas. Elegí una fecha de salida más adelante, o volvé a mirar cerca de la fecha.' : 'La estadía mínima es de 2 días 😊 Tocá una fecha de salida más adelante.'); } else { sel.salida=f; } }
+            if(clave(f)===clave(sel.entrada)){ if(!admin && !unDiaPermitido(cabId,f)){ alert((f.getDay()>=1&&f.getDay()<=5) ? 'La estadía mínima es de 2 días 😊 Un solo día (de lunes a viernes) se puede reservar recién el día anterior, si la fecha está libre, porque primero priorizamos las estadías más largas. Elegí una fecha de salida más adelante, o volvé a mirar el día antes.' : 'La estadía mínima es de 2 días 😊 Tocá una fecha de salida más adelante.'); } else { sel.salida=f; } }
             else if(f>sel.entrada){ if(hayOcupadoEnRango(cabId,sel.entrada,f)){alert("Hay dias ocupados en ese rango.");sel.entrada=null;sel.salida=null;}else{sel.salida=f;} }
             else{sel.entrada=f;sel.salida=null;}
           } else{

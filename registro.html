@@ -189,6 +189,32 @@
 
   function abrirPagos(id){ abierta = id; render(); }
 
+  // ✏️ Editar datos de la reserva (nombre, teléfono, total, notas) — pedido de Rubén 6/12/2026
+  let editando = null;
+  function abrirEditar(id){ editando = id; render(); }
+  function editorDatos(r){
+    const v = x => String(x==null?'':x).replace(/"/g,'&quot;');
+    return `<div class="editor-pagos" style="margin-top:0.5rem">
+      <div class="etiqueta">Nombre</div><input id="e-nom-${r.id}" value="${v(r.nombre)}" style="width:100%;padding:8px;margin-bottom:8px">
+      <div class="etiqueta">Teléfono (ej. 1158467707)</div><input id="e-tel-${r.id}" type="tel" value="${v(r.tel)}" style="width:100%;padding:8px;margin-bottom:8px">
+      <div class="etiqueta">Total</div><input id="e-tot-${r.id}" type="number" value="${v(r.total)}" style="width:100%;padding:8px;margin-bottom:8px">
+      <div class="etiqueta">Notas</div><textarea id="e-not-${r.id}" rows="3" style="width:100%;padding:8px;margin-bottom:8px">${String(r.notas||'').replace(/</g,'&lt;')}</textarea>
+      <div class="pagos-botones">
+        <button class="btn-pago" onclick="guardarDatos('${r.id}')">Guardar</button>
+        <button class="btn-pago btn-editar" onclick="editando=null;render()">Cancelar</button>
+      </div></div>`;
+  }
+  function guardarDatos(id){
+    const r = reservas.find(x=>x.id===id); if(!r) return;
+    const g = k => document.getElementById('e-'+k+'-'+id).value;
+    const total = parseFloat(g('tot'))||0;
+    const upd = { nombre: g('nom').trim(), tel: g('tel').replace(/[^\d+]/g,''), notas: g('not').trim(), total,
+                  saldo: total - (r.senia||0) - (r.pago_llegada||0) };
+    reservasRef.doc(id).update(upd)
+      .then(()=>{ editando = null; render(); })
+      .catch(()=> alert('No se pudo guardar. Revisá la conexión.'));
+  }
+
   function leerPagos(id){
     return {
       senia: parseFloat(document.getElementById('p-senia-'+id).value)||0,
@@ -384,6 +410,7 @@
           ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="restoOk('${r.id}')">✔ Entró el resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${abierta===r.id ? editorPagos(r) : `<button class="btn-pago btn-editar" onclick="abrirPagos('${r.id}')">💵 Cargar pagos</button>`}
+          ${editando===r.id ? editorDatos(r) : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="abrirEditar('${r.id}')">✏️ Editar datos</button>`}
           ${(r.estado==='pendiente' || !r.tel) ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="avisarCliente('${r.id}')">💬 Avisar al cliente</button>`}
           ${r.estado==='pendiente' ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="enviarACasera('${r.id}')">🏠 Mensaje para Yami</button>`}
           ${(falta && r.estado!=='pendiente' && r.pago_verificado!==false && (!r.yami_avisado || (r.tel && !r.cliente_avisado && !r.comprobante_subido))) ? `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="yaAvisado('${r.id}')">✔ Ya avisé a los dos</button>` : ''}

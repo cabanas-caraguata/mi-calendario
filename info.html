@@ -553,12 +553,13 @@
     <h4>🚢 La Nélida</h4>
     <p>📅 Lunes, miércoles, viernes y sábados</p>
     <p>🕙 Entre las 10:00 y las 11:00 hs</p>
+    <p class="aviso-fiestas" data-hasta="2026-12-31" style="margin-top:6px;color:#b23b3b;"><strong>🎄 Por las fiestas no pasa:</strong> lunes 21, miércoles 23, viernes 25 y sábado 26 de diciembre. El jueves 31, a confirmar.</p>
     <p style="margin-top:6px;"><a href="https://wa.me/541135644466">📲 WhatsApp: 1135644466</a></p>
   </div>
   <div class="info-card">
     <h4>🚢 La Esperanza</h4>
     <p>📅 Martes, jueves y sábados</p>
-    <p>🕓 Entre las 16:00 y las 18:00 hs</p>
+    <p>🕑 A partir de las 14:00 hs, aproximadamente</p>
     <p style="margin-top:6px;"><a href="https://wa.me/541169669093">📲 WhatsApp: 1169669093</a></p>
   </div>
   <div class="info-card">
@@ -630,5 +631,9 @@
   </div>
 </div>
 
+<script>
+// Avisos con fecha de vencimiento: se ocultan solos al día siguiente de data-hasta
+(function(){var hoy=new Date().toISOString().slice(0,10);document.querySelectorAll('[data-hasta]').forEach(function(e){if(hoy>e.getAttribute('data-hasta'))e.style.display='none';});})();
+</script>
 </body>
 </html>

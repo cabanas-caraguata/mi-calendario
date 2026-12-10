@@ -612,6 +612,7 @@ $('llegLista').addEventListener('click',async ev=>{const b=ev.target.closest('.c
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},CLAVE,new TextEncoder().encode(JSON.stringify(x)));
   await db.add({i:b64(iv),c:b64(enc),t:Date.now()});
+  avisarRuben(x);
   let msg='🏡 Cobré en efectivo '+fmt(sal)+'\n'+(NOMC[c]||r.cabana)+(r.nombre?' · '+r.nombre:'')+'\nEntrada: '+fLarga(r.entrada)+'\nYa quedó anotado en la caja.';
   let tl=String(r.tel||'').replace(/\D/g,'').replace(/^54/,'').replace(/^0/,'');
   if(tl.length===11&&tl[0]==='9')tl=tl.slice(1);if(tl.length===10&&tl.startsWith('15'))tl='11'+tl.slice(2);if(tl.length===12&&tl.startsWith('1115'))tl='11'+tl.slice(4);
@@ -655,6 +656,7 @@ $('kTurno').onclick=e=>{const b=e.target.closest('.chip');if(b){kTurno=b.dataset
 $('kCasa').onclick=e=>{const b=e.target.closest('.chip');if(b){kCasa=b.dataset.k;marcar()}};
 $('kCant').onclick=e=>{const b=e.target.closest('.chip');if(b){kCant=Number(b.dataset.n);if(kTurno)$('monto').value=PRECIO_K[kTurno]*kCant;marcar()}};
 $('cancel').onclick=()=>{$('bg').style.display='none'};
+function avisarRuben(x){if(ADMIN)return;try{fetch('https://script.google.com/macros/s/AKfycbzE4RIY3p_Fu8AYxM7kagmchYvSW5y0vL3eHKX-Zav5w2QANWNxfbDEqBNR8uUnSPNTyQ/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aviso_caja:x})}).catch(()=>{})}catch(e){}} // 10/12/2026: mail a Rubén por cada movimiento que carga Yami
 $('guardar').onclick=async()=>{
  const monto=Math.round(Number(String($('monto').value).replace(/[.\s$]/g,'').replace(',','.')));
  if(!tipo){$('err').textContent='Tocá arriba: Cobro, Sueldo o Gasto';$('tipos').classList.add('alerta');$('tipos').scrollIntoView({block:'center'});return}
@@ -677,6 +679,7 @@ $('guardar').onclick=async()=>{
  try{const iv=crypto.getRandomValues(new Uint8Array(12));
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},CLAVE,new TextEncoder().encode(JSON.stringify(x)));
   await db.add({i:b64(iv),c:b64(c),t:Date.now()});
+  avisarRuben(x);
   if(tipo==='entrada'&&casa==='kayak'&&kTurno){try{await KREF.add({fecha:x.d,turno:kTurno,cantidad:kCant,nombre:det||'Pagó en efectivo a Yami',tel:'',casa:kCasa,total:monto,estado:'pagado',efectivo:true,desde:'caja',creado_ms:Date.now()})}catch(e){alert('Se anotó en la caja, pero no se pudo reservar el kayak en la página. Avisale a Rubén.')}}
   $('bg').style.display='none'}
  catch(e){$('err').textContent='No se pudo guardar, probá de nuevo'}

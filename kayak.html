@@ -168,7 +168,8 @@
           <input id="tel" name="tel" type="tel" autocomplete="tel" value="${esc(tel)}" placeholder="Ej: 1155667788">
           <label for="casa">¿En qué casa están?</label>
           <select id="casa">${['', ...CASAS].map(c => `<option value="${c}" ${c===casa?'selected':''}>${c||'Elegí la casa'}</option>`).join('')}</select>
-          <div style="background:#fff4e5;border:1px solid #f0c27b;border-radius:10px;padding:0.7rem 0.9rem;margin:0.8rem 0;font-size:0.9rem;line-height:1.45"><b>⚠️ Cuidá el kayak</b><br>👉 No claves los remos en el fondo ni los uses para empujarte contra la costa: se rompen.<br>👉 El chaleco salvavidas es obligatorio todo el tiempo.<br>👉 Si se rompe o se pierde algo, se cobra el arreglo o la reposición.</div>
+          <div style="background:#fff4e5;border:1px solid #f0c27b;border-radius:10px;padding:0.7rem 0.9rem;margin:0.8rem 0;font-size:0.9rem;line-height:1.45"><b>⚠️ Reglas de uso del kayak</b><br>Remar en el arroyo tiene riesgos (caídas al agua, corriente, lanchas). Para usar el kayak:<br>👉 Tenés que saber nadar.<br>👉 El chaleco salvavidas va puesto y abrochado todo el tiempo.<br>👉 Nada de alcohol antes ni durante el paseo.<br>👉 Menores de 18, solo acompañados por un adulto y con chaleco.<br>👉 No se sale con tormenta, viento fuerte ni de noche. Hay que volver antes de que termine el turno.<br>👉 Remá cerca de la costa y alejate de las lanchas.<br>👉 Antes de salir, revisá el kayak y el chaleco: si algo está mal, avisale a Yami y no salgas.<br>👉 No claves los remos en el fondo ni los uses para empujarte contra la costa: se rompen.<br>👉 Si se rompe o se pierde algo, se cobra el arreglo o la reposición.</div>
+          <label style="display:flex;gap:0.6rem;align-items:flex-start;font-weight:500;font-size:0.9rem;line-height:1.4;margin-top:0.8rem;cursor:pointer"><input type="checkbox" id="acepto" style="width:22px;height:22px;flex:none;margin-top:1px"><span>Leí todo y acepto las reglas de uso. Sé nadar, y yo y todos los que usen el kayak conmigo las vamos a cumplir.</span></label>
           <div class="total"><span>Total</span><span>${plata(total)}</span></div>
           <div id="error" class="err"></div>
           <button class="btn btn-ok" id="btn-reservar" onclick="reservar()">Reservar y pagar</button>` : ''}
@@ -183,10 +184,12 @@
     if (!nombre) { $('error').textContent = 'Poné tu nombre, por favor.'; return; }
     if (tel.length < 8) { $('error').textContent = 'Poné tu teléfono completo, por favor.'; return; }
     if (!casa) { $('error').textContent = 'Elegí en qué casa están.'; return; }
+    if (!$('acepto').checked) { $('error').textContent = 'Para reservar, leé las reglas y tildá el casillero de aceptación.'; return; }
     if (libres(sel.fecha, sel.turno) < sel.cant) { $('error').textContent = 'Uy, recién se ocupó. Elegí otro turno.'; pintarFormulario(); return; }
     const btn = $('btn-reservar'); btn.disabled = true; btn.textContent = 'Reservando…';
     const r = { fecha:sel.fecha, turno:sel.turno, cantidad:sel.cant, nombre, tel, casa,
-      total: PRECIO[sel.turno] * sel.cant, estado:'pendiente', creado_ms:Date.now() };
+      total: PRECIO[sel.turno] * sel.cant, estado:'pendiente', creado_ms:Date.now(),
+      acepto_reglas:true, acepto_reglas_ms:Date.now() };
     try {
       const ref = await kayaksRef.add(r);
       reservaActual = { id:ref.id, ...r };

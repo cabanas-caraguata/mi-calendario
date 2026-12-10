@@ -964,7 +964,7 @@
           <div class="linea"><span>Seña:</span><span>${formatPrecio(r.senia||0)}</span></div>
           ${revisar?`<div class="nota" style="color:#8a5a00;font-weight:700">🔎 Revisá en Mercado Pago que haya entrado la plata.</div>`:''}
           ${r.comprobante_subido?`<button class="btn-ok" style="background:#5a6b7a" onclick="verComprobante('${r.id}')">👁 Ver comprobante</button>`:''}
-          ${(revisar||r.resto_verificado===false)?`<a class="btn-ok" style="background:#009ee3;text-align:center;text-decoration:none" href="https://www.mercadopago.com.ar/activities" target="_blank">💰 Ver en Mercado Pago</a>`:''}
+          ${(revisar||r.resto_verificado===false)?`<a class="btn-ok" style="background:#009ee3;text-align:center;text-decoration:none" href="intent://#Intent;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar%2Factivities;end">💰 Ver en Mercado Pago</a>`:''}
           ${revisar?`<button class="btn-ok" onclick="pagoOkDesdeLink('${r.id}')">✔ La plata entró</button>`:''}
           ${r.resto_comprobante_subido?`<div class="linea"><span>Resto pagado:</span><span>${formatPrecio(r.resto_monto||0)}</span></div>`:''}
           ${r.resto_verificado===false?`<div class="nota" style="color:#8a5a00;font-weight:700">🔎 Subió el comprobante del RESTO: revisá en Mercado Pago que haya entrado.</div>`:''}
@@ -1489,7 +1489,7 @@
         <td>
           ${pend?`<button class="btn-editar" title="Confirmar pago" onclick="confirmarPendiente('${r.id}')">✅</button>`:''}
           ${r.comprobante_subido?`<button class="btn-editar" title="Ver comprobante" onclick="verComprobante('${r.id}')">👁</button>`:''}
-          <a class="btn-editar" title="Ver la plata en Mercado Pago" href="https://www.mercadopago.com.ar/activities" target="_blank" style="text-decoration:none">💰</a>
+          <a class="btn-editar" title="Ver la plata en Mercado Pago" href="intent://#Intent;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar%2Factivities;end" style="text-decoration:none">💰</a>
           ${(!pend&&r.pago_verificado===false)?`<button class="btn-editar" title="La plata entró: pago verificado" onclick="marcarPagoOk('${r.id}')">✔</button>`:''}
           ${r.resto_comprobante_subido?`<button class="btn-editar" title="Ver comprobante del resto" onclick="verComprobanteResto('${r.id}')">👁$</button>`:''}
           ${r.resto_verificado===false?`<button class="btn-editar" title="Entró el resto" onclick="marcarRestoOk('${r.id}')">✔$</button>`:''}

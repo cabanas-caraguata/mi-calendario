@@ -414,6 +414,7 @@
             <div><div class="etiqueta">Tel</div><div class="valor">${r.tel?`<a href="https://wa.me/54${r.tel.replace(/\D/g,'')}" target="_blank">${r.tel}</a>`:'-'}</div></div>
             <div><div class="etiqueta">Notas</div><div class="valor">${r.notas||'-'}</div></div>
           </div>
+          ${(r.pago_verificado===false || r.resto_verificado===false) ? `<a class="btn-pago btn-editar" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:0.5rem" href="https://www.mercadopago.com.ar/activities" target="_blank">💰 Ver en Mercado Pago</a>` : ''}
           ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="restoOk('${r.id}')">✔ Entró el resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${abierta===r.id ? editorPagos(r) : `<button class="btn-pago btn-editar" onclick="abrirPagos('${r.id}')">💵 Cargar pagos</button>`}

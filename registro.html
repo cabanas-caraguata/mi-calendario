@@ -76,6 +76,7 @@
     </div>
     <div class="resumen" id="resumen"></div>
     <div id="aviso-contenedor"></div>
+    <input id="buscador" type="search" placeholder="🔍 Buscar: nombre, teléfono o casa" oninput="render()" autocomplete="off" style="width:100%;box-sizing:border-box;padding:0.7rem 0.9rem;margin:0.6rem 0;border:2px solid #d8cdb8;border-radius:12px;font-size:1.05rem;background:#fff">
     <div id="lista"></div>
   </div>
 </div>
@@ -360,6 +361,14 @@
     }
 
     let ordenadas = [...reservas].sort((a,b)=> (a.entrada||'').localeCompare(b.entrada||''));
+    // 12/12/2026: buscador (nombre, teléfono, casa o notas)
+    const sinAc = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const q = sinAc((document.getElementById('buscador')||{}).value||'').trim();
+    if(q){
+      const qd = q.replace(/\D/g,'');
+      ordenadas = ordenadas.filter(r => sinAc((r.nombre||'')+' '+(r.cabana||'')+' '+(r.notas||'')).includes(q) || (qd.length>=3 && String(r.tel||'').replace(/\D/g,'').includes(qd)));
+      if(!ordenadas.length){ lista.innerHTML = '<div class="vacio">No encontré ninguna reserva con eso</div>'; return; }
+    }
     const superpuestos = detectarSuperposiciones(ordenadas);
 
     const totalG = reservas.reduce((s,r)=>s+r.total,0);

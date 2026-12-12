@@ -1103,11 +1103,12 @@
         <div class="linea"><span>Entrada:</span><span>${f(r.entrada)}</span></div>
         <div class="linea"><span>Salida:</span><span>${f(r.salida)}</span></div>`;
     let html;
-    if(r.resto_comprobante_subido || saldoDe(r)<=0){
+    if(saldoDe(r)<=0){
       html=`<h3>✅ ¡Ya está todo pago!</h3>${datos}
         <div class="nota" style="font-size:0.9rem;color:#2c241b">${r.resto_comprobante_subido?'Ya recibimos tu comprobante. ':''}No tenés que hacer nada más. ¡Que disfrutes la estadía! 😊</div>`;
     } else {
       html=`<h3>💳 Pagar lo que falta</h3>${datos}
+        ${r.resto_comprobante_subido&&r.resto_monto?`<div class="nota" style="font-size:0.9rem;color:#2c241b">Ya recibimos un pago de ${formatPrecio(r.resto_monto)}.</div>`:''}
         <div class="seña-box"><div>Lo que falta pagar</div><div class="seña-monto">${formatPrecio(saldoDe(r))}</div></div>
         <div class="alias-box">
           <div style="font-size:0.8rem;color:#6b6254">Alias para transferir:</div>
@@ -1115,15 +1116,26 @@
           <div style="font-size:0.85rem;margin-top:0.2rem">Titular: <strong>${PAGO.titular}</strong></div>
           <button class="btn-copiar" onclick="copiarAlias()">Copiar</button>
         </div>
-        <div class="nota" style="font-size:0.85rem;color:#2c241b;line-height:1.45">Copiá el alias y hacé la transferencia. Después tocá el botón verde y elegí la foto o el PDF del comprobante: con eso ya queda todo pago ✅</div>
+        <div class="nota" style="font-size:0.85rem;color:#2c241b;line-height:1.45">Copiá el alias y hacé la transferencia. Después poné <strong>cuánto transferiste</strong>, tocá el botón verde y elegí la foto o el PDF del comprobante ✅</div>
+        <label style="display:block;font-size:0.9rem;font-weight:700;color:#2c241b;margin-top:0.4rem">¿Cuánto transferiste?</label>
+        <input id="monto-resto" type="number" inputmode="numeric" value="${saldoDe(r)}" style="width:100%;box-sizing:border-box;padding:0.6rem;border:1px solid #ccc;border-radius:8px;font-size:1.05rem">
+        <div class="nota" style="font-size:0.8rem;color:#6b6254">Si pagaste una parte, poné solo esa parte: lo que falte lo podés pagar después.</div>
         <input type="file" id="input-resto" accept="image/*,application/pdf" style="display:none" onchange="subirComprobanteResto(this)">
-        <button class="btn-ok" id="btn-subir-resto" onclick="document.getElementById('input-resto').click()">📎 Subir comprobante</button>
+        <button class="btn-ok" id="btn-subir-resto" onclick="if(montoRestoOk()) document.getElementById('input-resto').click()">📎 Subir comprobante</button>
         <div class="nota">Si preferís, también podés pagar en efectivo a Yami cuando llegues a la casa.</div>`;
     }
     document.getElementById('modal-contenido').innerHTML=html+`<button class="btn-cancelar" onclick="cerrarReserva()">Cerrar</button>`;
     document.getElementById('modal-reserva').classList.add('abierto');
   }
 
+  // 12/12/2026: el cliente dice cuánto transfirió (puede ser una parte del saldo)
+  function montoRestoOk(){
+    const r=reservas.find(x=>x.id===PAGAR_RES_ID); if(!r) return false;
+    const m=Math.round(Number(document.getElementById('monto-resto')?.value)||0), sal=saldoDe(r);
+    if(m<=0){ alert('Poné cuánto transferiste, por favor.'); return false; }
+    if(m>sal && !confirm('Pusiste '+formatPrecio(m)+' y lo que falta es '+formatPrecio(sal)+'. ¿Seguro que transferiste eso?')) return false;
+    return true;
+  }
   async function subirComprobanteResto(input){
     const file=input.files&&input.files[0]; if(!file) return;
     const r=reservas.find(x=>x.id===PAGAR_RES_ID); if(!r) return;
@@ -1142,30 +1154,32 @@
       const archivo={ data, tipo, nombre:(file.name||'').slice(0,80), subido_ms:Date.now() };
       try{ await comprobantesRef.doc(r.id+'_resto').set(archivo); }
       catch(e){ await reservasRef.doc(r.id).update({ resto_comprobante_archivo: archivo }); }
-      const monto=saldoDe(r);
+      const monto=Math.round(Number(document.getElementById('monto-resto')?.value)||0)||saldoDe(r);
+      const nuevoLleg=(r.pago_llegada||0)+monto;
       await reservasRef.doc(r.id).update({
-        pago_llegada:(r.pago_llegada||0)+monto, saldo:0, resto_monto:monto,
+        pago_llegada:nuevoLleg, saldo:Math.max(0,(r.total||0)-(r.senia||0)-nuevoLleg), resto_monto:monto,
         resto_comprobante_subido:true, resto_comprobante_ms:Date.now(), resto_verificado:false
       });
-      restoListo(r, monto);
+      restoListo(r, monto, Math.max(0,(r.total||0)-(r.senia||0)-nuevoLleg));
     }catch(e){
       alert('No se pudo subir. Revisá tu conexión y probá de nuevo.');
       volver();
     }
   }
 
-  function waRestoEnviado(r, monto){
+  function waRestoEnviado(r, monto, falta){
     const f=(k)=>new Date(k+'T00:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'});
     const cab=CABANAS.find(c=>c.nombre===r.cabana);
-    const msg=`PAGO DEL RESTO\n\nHola! Ya subí el comprobante de lo que faltaba.\n\n${cab?nombreParaMensaje(cab.id):r.cabana}\nNombre: ${r.nombre||''}\nEntrada: ${f(r.entrada)}\nSalida: ${f(r.salida)}\nMonto: ${formatPrecio(monto)}`;
+    const msg=`PAGO DEL RESTO\n\nHola! Ya subí el comprobante de lo que faltaba.\n\n${cab?nombreParaMensaje(cab.id):r.cabana}\nNombre: ${r.nombre||''}\nEntrada: ${f(r.entrada)}\nSalida: ${f(r.salida)}\nMonto: ${formatPrecio(monto)}${falta>0?`\nFalta pagar: ${formatPrecio(falta)}`:''}`;
     return waLink(WHATSAPP, msg);
   }
 
-  function restoListo(r, monto){
-    const waUrl=waRestoEnviado(r, monto);
+  function restoListo(r, monto, falta){
+    falta=falta||0;
+    const waUrl=waRestoEnviado(r, monto, falta);
     document.getElementById('modal-contenido').innerHTML=`
-      <h3>✅ ¡Listo! Ya está todo pago</h3>
-      <div class="nota" style="font-size:0.95rem;color:#2c241b">Recibimos tu comprobante de ${formatPrecio(monto)}. No tenés que hacer nada más 😊</div>
+      <h3>${falta>0?'✅ ¡Listo! Recibimos tu pago':'✅ ¡Listo! Ya está todo pago'}</h3>
+      <div class="nota" style="font-size:0.95rem;color:#2c241b">Recibimos tu comprobante de ${formatPrecio(monto)}. ${falta>0?`Te faltan <strong>${formatPrecio(falta)}</strong>: los podés pagar después por este mismo link o en efectivo a Yami cuando llegues 😊`:'No tenés que hacer nada más 😊'}</div>
       <div class="aviso-comprobante"><div class="titulo">⚠️ Un último paso</div>En WhatsApp tocá <strong>Enviar</strong> para avisarle a Rubén. Si cerraste WhatsApp sin enviar, tocá el botón verde de acá abajo.<div style="margin-top:6px">Se abre tu WhatsApp con el mensaje ya escrito: solo tocá <strong>Enviar ➤</strong>. Tranqui, <strong>no te vamos a pedir ningún código ni contraseña</strong> 🔒</div></div>
       <a class="btn-ok" href="${waUrl}" style="text-decoration:none;text-align:center;box-sizing:border-box">📲 Avisarle a Rubén por WhatsApp</a>
       <button class="btn-cancelar" onclick="cerrarReserva()">Cerrar</button>`;

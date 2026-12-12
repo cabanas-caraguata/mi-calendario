@@ -418,6 +418,8 @@
         // Si subió el comprobante, el aviso de confirmación le llegó solo (AutoResponder)
         if(r.estado!=='pendiente' && r.tel && !r.cliente_avisado && !r.comprobante_subido) faltas.push('💬 avisar al cliente');
         if(r.estado!=='pendiente' && !r.yami_avisado) faltas.push('🏠 mensaje a Yami');
+        // Ya están en la casa (entraron hoy o antes) y todavía deben plata
+        if(r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0) faltas.push('💵 cobrar lo que falta ('+formatPrecio(saldo)+')');
       }
       const falta = faltas.length > 0;
       return `

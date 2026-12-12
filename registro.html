@@ -186,6 +186,9 @@
 
   function restoOk(id){
     reservasRef.doc(id).update({ resto_verificado:true }).catch(()=>alert('Error al guardar, revisá tu conexión'));
+    // Si con esto quedó todo pagado, abre el mensaje de "pago total" (con el link de la reseña en Google)
+    const r = reservas.find(x=>x.id===id);
+    if(r && saldoDe(r) <= 0 && !r.pago_total_avisado){ try { avisarPagoTotal(r); } catch(e) {} }
   }
 
   function saldoDe(r){

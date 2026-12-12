@@ -208,6 +208,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+  // 12/12/2026: si entran hoy o mañana, el aviso a Yami cambia (no tiene sentido "la noche anterior" si llegan hoy)
+  function avisoYami(entrada){
+    const k=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const hoy=new Date(), man=new Date(Date.now()+864e5);
+    if(String(entrada||'').slice(0,10)===k(hoy)) return 'Como llegan HOY, mandale ya mismo un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera.';
+    if(String(entrada||'').slice(0,10)===k(man)) return 'Esta noche (no antes, porfa), mandale un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera.';
+    return 'La noche anterior al viaje (no antes, porfa), mandale un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera.';
+  }
+
   const WHATSAPP = "541158467707";
   // Abre la app de WhatsApp directo en el celular (sin pasar por la página de WhatsApp, que asusta a los clientes)
   const ES_CELU = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1042,7 +1051,7 @@
       `*Saldo a abonar al llegar: ${formatPrecio(saldo)}*\n\n`+
       `Es muy importante que leas con atención toda la información de tu estadía (horarios, cómo llegar, wifi, normas y emergencias):\n${INFO_URL}\n\n`+
       `El saldo lo podés pagar en efectivo a Yami cuando llegues, o por transferencia. Para transferir, entrá a este link y seguí los pasos:\n${CAL_URL}?pagar=${r.id}\n\n`+
-      `La noche anterior al viaje (no antes, porfa), mandale un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera. Su WhatsApp es:\n+5491133652352\n\n`+
+      avisoYami(r.entrada)+` Su WhatsApp es:\n+5491133652352\n\n`+
       `Recordá que al irte tenés que entregar la casa en las mismas condiciones en que la recibiste.\n\n`+
       `Gracias y disfrutá la estadía.`;
   }
@@ -1234,12 +1243,20 @@
     let html;
     if(!r){
       html=`<h3>Reserva no encontrada</h3><div class="nota" style="font-size:0.9rem;color:#2c241b">Puede que se haya vencido (pasaron más de ${MINUTOS_PENDIENTE} minutos sin subir el comprobante). Escribinos por WhatsApp al 11 5846-7707 y lo vemos.</div>`;
+    } else if(!r.comprobante_subido && r.estado!=='pendiente' && (r.senia||0)>0){
+      // 12/12/2026: la seña ya está registrada (la cargó Rubén): no se acepta otra seña, se lo manda a pagar el saldo
+      html=`<h3>✅ Tu seña ya está pagada</h3>
+        <div class="nota" style="font-size:0.9rem;color:#2c241b">${r.cabana} · ${f(r.entrada)} al ${f(r.salida)}. Tu reserva está confirmada.</div>
+        ${saldoDe(r)>0?`<div class="nota" style="font-size:0.95rem;color:#2c241b;margin-top:0.5rem">Te falta pagar <strong>${formatPrecio(saldoDe(r))}</strong>. Lo podés pagar en efectivo a Yami cuando llegues, o por transferencia acá 👇</div>
+        <a class="btn-ok" href="${CAL_URL}?pagar=${r.id}" style="text-decoration:none;text-align:center;box-sizing:border-box">💵 Pagar lo que falta</a>`:`<div class="nota" style="font-size:0.95rem;color:#2c241b;margin-top:0.5rem">Ya está todo pago. ¡Que disfrutes la estadía! 😊</div>`}`;
     } else if(r.comprobante_subido){
       html=`<h3>✅ Ya recibimos tu comprobante</h3>
         <div class="nota" style="font-size:0.9rem;color:#2c241b">${r.cabana} · ${f(r.entrada)} al ${f(r.salida)}. Tu reserva está confirmada.</div>
         <div class="nota" style="font-size:0.9rem;color:#2c241b;margin-top:0.5rem">Si todavía no le mandaste a Rubén el mensaje por WhatsApp, tocá acá 👇</div>
         <a class="btn-ok" href="${waComprobanteEnviado(r, r.senia||0)}" style="text-decoration:none;text-align:center;box-sizing:border-box">📲 Avisarle a Rubén por WhatsApp</a>
-        <a class="btn-ok" href="${INFO_URL}" style="text-decoration:none;text-align:center;box-sizing:border-box">Ver la info de tu estadía</a>`;
+        <a class="btn-ok" href="${INFO_URL}" style="text-decoration:none;text-align:center;box-sizing:border-box">Ver la info de tu estadía</a>
+        ${saldoDe(r)>0?`<div class="nota" style="font-size:0.9rem;color:#2c241b;margin-top:0.5rem">⚠️ Este link es solo para la seña. Para pagar lo que falta (${formatPrecio(saldoDe(r))}) usá este 👇</div>
+        <a class="btn-ok" href="${CAL_URL}?pagar=${r.id}" style="text-decoration:none;text-align:center;box-sizing:border-box">💵 Pagar lo que falta</a>`:''}`;
     } else {
       html=`<h3>📎 Subí tu comprobante</h3>
         <div class="linea"><span>Casa:</span><span>${r.cabana}</span></div>
@@ -1277,7 +1294,7 @@
     const fin=(t)=>String(t||'').replace(/\D/g,'').slice(-8);
     const t=fin(document.getElementById('tel-comp')?.value);
     if(t.length<8){ alert('Poné el teléfono completo, por favor.'); return; }
-    const lista=reservas.filter(r=>fin(r.tel)===t && (r.estado==='pendiente'||r.comprobante_subido))
+    const lista=reservas.filter(r=>fin(r.tel)===t && (r.estado==='pendiente'||r.comprobante_subido||(r.senia||0)>0))
       .sort((a,b)=>(b.creado_ms||0)-(a.creado_ms||0));
     const r=lista.find(x=>x.estado==='pendiente')||lista[0];
     if(!r){ alert('No encontramos una reserva pendiente con ese teléfono. Puede que se haya vencido. Escribinos por WhatsApp.'); return; }

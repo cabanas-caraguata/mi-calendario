@@ -83,6 +83,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+  // 12/12/2026: si entran hoy o mañana, el aviso a Yami cambia (no tiene sentido "la noche anterior" si llegan hoy)
+  function avisoYami(entrada){
+    const k=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const hoy=new Date(), man=new Date(Date.now()+864e5);
+    if(String(entrada||'').slice(0,10)===k(hoy)) return 'Como llegan HOY, mandale ya mismo un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera.';
+    if(String(entrada||'').slice(0,10)===k(man)) return 'Esta noche (no antes, porfa), mandale un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera.';
+    return 'La noche anterior al viaje (no antes, porfa), mandale un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera.';
+  }
+
   const PASS = "1111";
 
   const firebaseConfig = {
@@ -269,7 +278,7 @@
       `*Saldo a abonar al llegar: ${formatPrecio(saldo)}*\n\n`+
       `Es muy importante que leas con atención toda la información de tu estadía (horarios, cómo llegar, wifi, normas y emergencias):\n${INFO_URL}\n\n`+
       `El saldo lo podés pagar en efectivo a Yami cuando llegues, o por transferencia. Para transferir, entrá a este link y seguí los pasos:\n${CAL_URL}?pagar=${r.id}\n\n`+
-      `La noche anterior al viaje (no antes, porfa), mandale un mensajito a Yami, la casera, con el horario aproximado en que llegan, así los espera. Su WhatsApp es:\n+5491133652352\n\n`+
+      avisoYami(r.entrada)+` Su WhatsApp es:\n+5491133652352\n\n`+
       `Recordá que al irte tenés que entregar la casa en las mismas condiciones en que la recibiste.\n\n`+
       `Gracias y disfrutá la estadía.`;
   }

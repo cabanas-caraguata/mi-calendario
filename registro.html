@@ -83,6 +83,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+  // 12/12/2026: la nota automática "Reserva online - nombre - seña pedida" no se muestra: las notas son para Rubén
+  function notasVisibles(r){ return /^Reserva online/.test(r.notas||'') ? '' : (r.notas||''); }
+
   // 12/12/2026: si entran hoy o mañana, el aviso a Yami cambia (no tiene sentido "la noche anterior" si llegan hoy)
   function avisoYami(entrada){
     const k=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -213,7 +216,7 @@
       <div class="etiqueta">Nombre</div><input id="e-nom-${r.id}" value="${v(r.nombre)}" style="width:100%;padding:8px;margin-bottom:8px">
       <div class="etiqueta">Teléfono (ej. 1158467707)</div><input id="e-tel-${r.id}" type="tel" value="${v(r.tel)}" style="width:100%;padding:8px;margin-bottom:8px">
       <div class="etiqueta">Total</div><input id="e-tot-${r.id}" type="number" value="${v(r.total)}" style="width:100%;padding:8px;margin-bottom:8px">
-      <div class="etiqueta">Notas</div><textarea id="e-not-${r.id}" rows="3" style="width:100%;padding:8px;margin-bottom:8px">${String(r.notas||'').replace(/</g,'&lt;')}</textarea>
+      <div class="etiqueta">Notas</div><textarea id="e-not-${r.id}" rows="3" style="width:100%;padding:8px;margin-bottom:8px">${String(notasVisibles(r)).replace(/</g,'&lt;')}</textarea>
       <div class="pagos-botones">
         <button class="btn-pago" onclick="guardarDatos('${r.id}')">Guardar</button>
         <button class="btn-pago btn-editar" onclick="editando=null;render()">Cancelar</button>
@@ -225,6 +228,7 @@
     const total = parseFloat(g('tot'))||0;
     const upd = { nombre: g('nom').trim(), tel: g('tel').replace(/[^\d+]/g,''), notas: g('not').trim(), total,
                   saldo: total - (r.senia||0) - (r.pago_llegada||0) };
+    if(!upd.nombre) upd.nombre = (((r.notas||'').match(/^Reserva online - (.*?) -/)||[])[1]) || ''; // no perder el nombre de las reservas viejas
     reservasRef.doc(id).update(upd)
       .then(()=>{ editando = null; render(); })
       .catch(()=> alert('No se pudo guardar. Revisá la conexión.'));
@@ -421,7 +425,7 @@
             <div><div class="etiqueta">Al llegar</div><div class="valor">${formatPrecio(r.pago_llegada||0)}</div></div>
             <div><div class="etiqueta">Saldo</div><div class="valor ${saldoOk?'badge-ok':'badge-pendiente'}">${saldoOk?'✅ $0':formatPrecio(saldo)}</div></div>
             <div><div class="etiqueta">Tel</div><div class="valor">${r.tel?`<a href="https://wa.me/54${r.tel.replace(/\D/g,'')}" target="_blank">${r.tel}</a>`:'-'}</div></div>
-            <div><div class="etiqueta">Notas</div><div class="valor">${r.notas||'-'}</div></div>
+            <div><div class="etiqueta">Notas</div><div class="valor">${notasVisibles(r)||'-'}</div></div>
           </div>
           ${(r.pago_verificado===false || r.resto_verificado===false) ? `<a class="btn-pago btn-editar" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:0.5rem" href="intent://#Intent;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar%2Factivities;end">💰 Ver en Mercado Pago</a>` : ''}
           ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}

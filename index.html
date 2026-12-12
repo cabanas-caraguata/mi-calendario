@@ -208,6 +208,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+  // 12/12/2026: la nota automática "Reserva online - nombre - seña pedida" no se muestra: las notas son para Rubén
+  function notasVisibles(r){ return /^Reserva online/.test(r.notas||'') ? '' : (r.notas||''); }
+
   // 12/12/2026: si entran hoy o mañana, el aviso a Yami cambia (no tiene sentido "la noche anterior" si llegan hoy)
   function avisoYami(entrada){
     const k=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -820,7 +823,7 @@
       nuevaRef.set({
         cabana: cab.nombre, entrada: r.entrada, salida: r.salida, dias: r.dias,
         total: r.total, tel, nombre, senia:0, saldo:r.total,
-        notas:'Reserva online - '+nombre+' - seña pedida '+formatPrecio(r.senia),
+        notas:'', // 12/12/2026: las notas quedan vacías, son para Rubén
         estado:'pendiente', senia_pedida:r.senia,
         fecha_registro: clave(hoy), creado_ms: Date.now()
       }),
@@ -1463,7 +1466,7 @@
       <td data-label="Seña"><input id="edit-senia-${id}" type="number" value="${r.senia||0}"></td>
       <td></td>
       <td data-label="Tel"><input id="edit-tel-${id}" type="tel" value="${r.tel||''}"></td>
-      <td data-label="Notas"><input id="edit-notas-${id}" type="text" value="${r.notas||''}"></td>
+      <td data-label="Notas"><input id="edit-notas-${id}" type="text" value="${notasVisibles(r)}"></td>
       <td>
         <button class="btn-guardar-edicion" onclick="guardarEdicion('${id}')">OK</button>
         <button class="btn-cancelar-edicion" onclick="renderRegistro()">X</button>
@@ -1516,7 +1519,7 @@
         <td data-label="Seña">${formatPrecio(r.senia||0)}</td>
         <td data-label="Saldo"><span class="badge-saldo ${saldoOk?'badge-ok':'badge-pendiente'}">${formatPrecio(r.saldo)}</span></td>
         <td data-label="Tel">${r.tel?`<a href="https://wa.me/54${r.tel.replace(/\D/g,'').replace(/^(00)?54/,'')}" target="_blank">${r.tel}</a>`:'-'}</td>
-        <td data-label="Notas">${r.notas||'-'}</td>
+        <td data-label="Notas">${notasVisibles(r)||'-'}</td>
         <td>
           ${pend?`<button class="btn-editar" title="Confirmar pago" onclick="confirmarPendiente('${r.id}')">✅</button>`:''}
           ${r.comprobante_subido?`<button class="btn-editar" title="Ver comprobante" onclick="verComprobante('${r.id}')">👁</button>`:''}

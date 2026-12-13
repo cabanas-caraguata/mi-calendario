@@ -199,7 +199,7 @@
     return `
       <div class="pagos">
         <div class="pagos-fila"><label>Seña</label><input id="p-senia-${r.id}" type="number" inputmode="numeric" value="${r.senia||0}" oninput="actualizarSaldo('${r.id}')"></div>
-        <div class="pagos-fila"><label>Pago al llegar</label><input id="p-llegada-${r.id}" type="number" inputmode="numeric" value="${r.pago_llegada||0}" oninput="actualizarSaldo('${r.id}')"></div>
+        <div class="pagos-fila"><label>Ya pagó (después de la seña)</label><input id="p-llegada-${r.id}" type="number" inputmode="numeric" value="${r.pago_llegada||0}" oninput="actualizarSaldo('${r.id}')"></div>
         <div class="pagos-fila"><span>Saldo</span><span class="pagos-saldo" id="p-saldo-${r.id}">${formatPrecio(saldoDe(r))}</span></div>
         <div class="pagos-botones">
           <button class="btn-pago btn-completo" onclick="pagoCompleto('${r.id}')">✓ Pagó todo</button>
@@ -382,7 +382,7 @@
       <div>Reservas<strong>${reservas.length}</strong></div>
       <div>Total<strong>${formatPrecio(totalG)}</strong></div>
       <div>Señas cobradas<strong>${formatPrecio(seniaG)}</strong></div>
-      <div>Cobrado al llegar<strong>${formatPrecio(llegadaG)}</strong></div>
+      <div>Cobrado después de la seña<strong>${formatPrecio(llegadaG)}</strong></div>
       <div>Saldo pendiente<strong>${formatPrecio(saldoG)}</strong></div>
     `;
 
@@ -436,7 +436,7 @@
             <div><div class="etiqueta">Cargada</div><div class="valor">${r.fecha_registro?fechaCorta(r.fecha_registro):'-'}</div></div>
             <div><div class="etiqueta">Total</div><div class="valor">${formatPrecio(r.total)}</div></div>
             <div><div class="etiqueta">Seña</div><div class="valor">${formatPrecio(r.senia||0)}</div></div>
-            <div><div class="etiqueta">Al llegar</div><div class="valor">${formatPrecio(r.pago_llegada||0)}</div></div>
+            <div><div class="etiqueta">Pagó después</div><div class="valor">${formatPrecio(r.pago_llegada||0)}</div></div>
             <div><div class="etiqueta">Saldo</div><div class="valor ${saldoOk?'badge-ok':'badge-pendiente'}">${saldoOk?'✅ $0':formatPrecio(saldo)}</div></div>
             <div><div class="etiqueta">Tel</div><div class="valor">${r.tel?`<a href="https://wa.me/54${r.tel.replace(/\D/g,'')}" target="_blank">${r.tel}</a>`:'-'}</div></div>
             <div><div class="etiqueta">Notas</div><div class="valor">${notasVisibles(r)||'-'}</div></div>

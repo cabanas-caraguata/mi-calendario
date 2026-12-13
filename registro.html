@@ -111,20 +111,29 @@
   const reservasRef = db.collection('calendario').doc('_reservas').collection('items');
   const comprobantesRef = db.collection('calendario').doc('_comprobantes').collection('items');
 
-  // Los comprobantes (fotos) se borran solos a los 3 días: la plata ya se controló en Mercado Pago
+  // Los comprobantes (fotos) se borran solos 3 días después de que el cliente se va
   const DIAS_COMPROBANTE = 3;
   let limpiezaHecha = false;
   function borrarComprobantesViejos(){
     if(limpiezaHecha) return; limpiezaHecha = true;
     const limite = Date.now() - DIAS_COMPROBANTE*24*3600000;
+    // 13/12/2026: se guardan hasta 3 días después de la SALIDA (así se ven la seña y el resto mientras dure la reserva)
+    const _h = new Date(limite);
+    const limiteDia = _h.getFullYear()+'-'+String(_h.getMonth()+1).padStart(2,'0')+'-'+String(_h.getDate()).padStart(2,'0');
+    const salidaDe = {}; reservas.forEach(r => { salidaDe[r.id] = r.salida || ''; });
+    const vencido = (id, ms) => {
+      const sal = salidaDe[String(id).replace(/_resto$/,'')];
+      if(sal === undefined) return (ms||0) < limite;   // la reserva ya no existe
+      return sal < limiteDia && (ms||0) < limite;      // ya se fue hace más de 3 días
+    };
     comprobantesRef.where('subido_ms','<',limite).get()
-      .then(s => s.forEach(d => d.ref.delete().catch(()=>{})))
+      .then(s => s.forEach(d => { if(vencido(d.id, (d.data()||{}).subido_ms)) d.ref.delete().catch(()=>{}); }))
       .catch(()=>{});
     // por si alguno quedó guardado adentro de la reserva
     reservas.forEach(r => {
       const upd = {};
-      if(r.comprobante_archivo && (r.comprobante_archivo.subido_ms||0) < limite) upd.comprobante_archivo = firebase.firestore.FieldValue.delete();
-      if(r.resto_comprobante_archivo && (r.resto_comprobante_archivo.subido_ms||0) < limite) upd.resto_comprobante_archivo = firebase.firestore.FieldValue.delete();
+      if(r.comprobante_archivo && vencido(r.id, r.comprobante_archivo.subido_ms)) upd.comprobante_archivo = firebase.firestore.FieldValue.delete();
+      if(r.resto_comprobante_archivo && vencido(r.id, r.resto_comprobante_archivo.subido_ms)) upd.resto_comprobante_archivo = firebase.firestore.FieldValue.delete();
       if(Object.keys(upd).length) reservasRef.doc(r.id).update(upd).catch(()=>{});
     });
   }

@@ -1121,7 +1121,7 @@
         </div>
         <div class="nota" style="font-size:0.85rem;color:#2c241b;line-height:1.45">Copiá el alias y hacé la transferencia. Después poné <strong>cuánto transferiste</strong>, tocá el botón verde y elegí la foto o el PDF del comprobante ✅</div>
         <label style="display:block;font-size:0.9rem;font-weight:700;color:#2c241b;margin-top:0.4rem">¿Cuánto transferiste?</label>
-        <input id="monto-resto" type="number" inputmode="numeric" value="${saldoDe(r)}" style="width:100%;box-sizing:border-box;padding:0.6rem;border:1px solid #ccc;border-radius:8px;font-size:1.05rem">
+        <input id="monto-resto" type="number" inputmode="numeric" value="" placeholder="Escribí el monto (falta ${formatPrecio(saldoDe(r))})" style="width:100%;box-sizing:border-box;padding:0.6rem;border:2px solid #e65100;border-radius:8px;font-size:1.05rem">
         <div class="nota" style="font-size:0.8rem;color:#6b6254">Si pagaste una parte, poné solo esa parte: lo que falte lo podés pagar después.</div>
         <input type="file" id="input-resto" accept="image/*,application/pdf" style="display:none" onchange="subirComprobanteResto(this)">
         <button class="btn-ok" id="btn-subir-resto" onclick="if(montoRestoOk()) document.getElementById('input-resto').click()">📎 Subir comprobante</button>

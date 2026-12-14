@@ -63,6 +63,8 @@
   <button onclick="intentarLogin()">Entrar</button>
 </div>
 
+<script>/* 14/12/2026: si está adentro del calendario, sin encabezado ni barra (ya están en el calendario) */
+  if (window.self !== window.top) document.write('<style>#contenido header, #contenido .barra-superior{display:none!important}</style>');</script>
 <div id="contenido">
   <header>
     <h1>Cabañas Caraguatá</h1>

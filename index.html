@@ -194,9 +194,9 @@
         <button onclick="exportarExcel()">Exportar Excel</button>
       </div>
     </div>
-    <div class="registro-scroll">
-      <div id="registro-body"></div>
-    </div>
+    <!-- 14/12/2026: el registro del calendario es el MISMO que registro.html (mismas tarjetas y botones) -->
+    <iframe id="registro-iframe" src="about:blank" title="Registro de reservas" style="width:100%;height:85vh;border:1px solid #ddd;border-radius:10px;background:#f4f1ea"></iframe>
+    <div id="registro-body" style="display:none"></div>
   </div>
 </div>
 <div class="admin-zona">
@@ -1503,7 +1503,9 @@
     return superpuestos;
   }
 
+  function cargarIframeRegistro(){ const f=document.getElementById('registro-iframe'); if(f && f.getAttribute('src')==='about:blank') f.setAttribute('src','registro.html'); }
   function renderRegistro(){
+    cargarIframeRegistro();
     const body=document.getElementById('registro-body');
     if(!reservas.length){ body.innerHTML='<div class="registro-vacio">No hay reservas registradas</div>'; return; }
     const ordenadas=[...reservas].sort((a,b)=> (b.fecha_registro||'')<(a.fecha_registro||'')?-1:(b.fecha_registro||'')>(a.fecha_registro||'')?1:0);

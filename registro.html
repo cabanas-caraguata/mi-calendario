@@ -262,6 +262,17 @@
     document.getElementById('p-saldo-'+id).textContent = formatPrecio(r.total - p.senia - p.pago_llegada);
   }
 
+  // 14/12/2026: botón directo en la tarjeta: marca todo pago y abre el mensaje de "disfruten la estadía" + reseña
+  function completoReserva(id){
+    const r = reservas.find(x=>x.id===id); if(!r) return;
+    const falta = saldoDe(r);
+    if(!confirm('¿Ya pagó lo que faltaba (' + formatPrecio(falta) + ')? Se carga como pagado y se abre el mensaje para el cliente.')) return;
+    const upd = { pago_llegada: (r.pago_llegada||0) + falta, saldo: 0 };
+    if(r.resto_verificado===false) upd.resto_verificado = true;
+    reservasRef.doc(id).update(upd).catch(()=>alert('No se pudo guardar. Revisá la conexión.'));
+    try { avisarPagoTotal(r); } catch(e) {}
+  }
+
   function pagoCompleto(id){
     const r = reservas.find(x=>x.id===id); if(!r) return;
     const senia = parseFloat(document.getElementById('p-senia-'+id).value)||0;
@@ -453,6 +464,7 @@
             <div><div class="etiqueta">Notas</div><div class="valor">${notasVisibles(r)||'-'}</div></div>
           </div>
           ${(r.pago_verificado===false || r.resto_verificado===false || (r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0)) ? `<a class="btn-pago btn-editar" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:0.5rem" href="intent://#Intent;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar%2Factivities;end">💰 Ver en Mercado Pago</a>` : ''}
+          ${(r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0) ? `<button class="btn-pago btn-completo" style="display:block;width:100%;margin-bottom:0.5rem" onclick="completoReserva('${r.id}')">✅ Completó la reserva</button>` : ''}
           ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="restoOk('${r.id}')">✔ Entró el resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${abierta===r.id ? editorPagos(r) : `<button class="btn-pago btn-editar" onclick="abrirPagos('${r.id}')">💵 Cargar pagos</button>`}

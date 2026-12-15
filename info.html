@@ -113,8 +113,15 @@
 
   .casas-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: 1fr;   /* 15/12/2026: una casa por renglón, con foto grande */
+    gap: 18px;
+  }
+  .casa-foto {
+    display: block;
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    object-position: center 45%;
   }
   .casa-card {
     border-radius: 14px;
@@ -320,6 +327,7 @@
   <div class="casas-grid">
 
     <div class="casa-card casa-verde">
+      <img class="casa-foto" src="fotos/casa-verde.jpg" alt="Casa Verde" loading="lazy">
       <div class="casa-header">
         <h3>Casa Verde</h3>
         <div class="personas">Hasta 4 personas</div>
@@ -327,12 +335,13 @@
       <div class="casa-body">
         <div class="precio">$75.000/día</div>
         <div class="minimo">Mínimo 2 días</div>
-        <a href="https://youtube.com/shorts/guL-Z7D-GNo" class="btn-fotos" target="_blank">📸 Ver fotos</a>
+        <a href="https://youtube.com/shorts/guL-Z7D-GNo" class="btn-fotos" target="_blank">🎥 Ver video</a>
         <a href="https://cabanas-caraguata.github.io/mi-calendario/" class="btn-calendario" target="_blank">📅 Fechas disponibles</a>
       </div>
     </div>
 
     <div class="casa-card casa-roja">
+      <img class="casa-foto" src="fotos/casa-roja.jpg" alt="Casa Roja" loading="lazy">
       <div class="casa-header">
         <h3>Casa Roja</h3>
         <div class="personas">Hasta 8 personas</div>
@@ -340,12 +349,13 @@
       <div class="casa-body">
         <div class="precio">$125.000/día</div>
         <div class="minimo">Mínimo 2 días</div>
-        <a href="https://youtube.com/shorts/o7zuzWOGyZ4" class="btn-fotos" target="_blank">📸 Ver fotos</a>
+        <a href="https://youtube.com/shorts/o7zuzWOGyZ4" class="btn-fotos" target="_blank">🎥 Ver video</a>
         <a href="https://cabanas-caraguata.github.io/mi-calendario/" class="btn-calendario" target="_blank">📅 Fechas disponibles</a>
       </div>
     </div>
 
     <div class="casa-card casa-blanca">
+      <img class="casa-foto" src="fotos/casa-blanca.jpg" alt="Casa Blanca" loading="lazy">
       <div class="casa-header">
         <h3>Casa Blanca</h3>
         <div class="personas">Hasta 4 personas</div>
@@ -353,12 +363,13 @@
       <div class="casa-body">
         <div class="precio">$80.000/día</div>
         <div class="minimo">Mínimo 2 días</div>
-        <a href="https://youtube.com/shorts/vlJE2drtIFA" class="btn-fotos" target="_blank">📸 Ver fotos</a>
+        <a href="https://youtube.com/shorts/vlJE2drtIFA" class="btn-fotos" target="_blank">🎥 Ver video</a>
         <a href="https://cabanas-caraguata.github.io/mi-calendario/" class="btn-calendario" target="_blank">📅 Fechas disponibles</a>
       </div>
     </div>
 
     <div class="casa-card casa-marron">
+      <img class="casa-foto" src="fotos/casa-marron.jpg" alt="Casa Marrón" loading="lazy">
       <div class="casa-header">
         <h3>Casa Marrón</h3>
         <div class="personas">Hasta 8 personas</div>
@@ -366,7 +377,7 @@
       <div class="casa-body">
         <div class="precio">$150.000/día</div>
         <div class="minimo">Mínimo 2 días</div>
-        <a href="https://youtube.com/shorts/3OrTmiXz0as" class="btn-fotos" target="_blank">📸 Ver fotos</a>
+        <a href="https://youtube.com/shorts/3OrTmiXz0as" class="btn-fotos" target="_blank">🎥 Ver video</a>
         <a href="https://cabanas-caraguata.github.io/mi-calendario/" class="btn-calendario" target="_blank">📅 Fechas disponibles</a>
       </div>
     </div>

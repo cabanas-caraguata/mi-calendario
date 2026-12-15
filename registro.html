@@ -276,7 +276,7 @@
   // 15/12/2026: eliminar una reserva desde la tarjeta (y si querés, liberar sus fechas)
   function eliminarReserva(id){
     const r = reservas.find(x=>x.id===id); if(!r) return;
-    if(!confirm('¿Eliminar la reserva de ' + (r.cabana||'') + ' (' + (r.entrada||'') + ' → ' + (r.salida||'') + ')? No se puede deshacer.')) return;
+    if(!confirm('¿Eliminar la reserva de ' + (r.cabana||'') + ' (' + (r.entrada||'') + ' → ' + (r.salida||'') + ')?\n\nAceptar = se borra (después no se puede recuperar)')) return;
     const liberar = confirm('¿Liberar también esas fechas en el calendario?\n\nAceptar = quedan libres\nCancelar = siguen ocupadas');
     reservasRef.doc(id).delete().then(()=>{
       comprobantesRef.doc(id).delete().catch(()=>{});

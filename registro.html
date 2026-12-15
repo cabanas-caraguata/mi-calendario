@@ -273,6 +273,27 @@
     try { avisarPagoTotal(r); } catch(e) {}
   }
 
+  // 15/12/2026: eliminar una reserva desde la tarjeta (y si querés, liberar sus fechas)
+  function eliminarReserva(id){
+    const r = reservas.find(x=>x.id===id); if(!r) return;
+    if(!confirm('¿Eliminar la reserva de ' + (r.cabana||'') + ' (' + (r.entrada||'') + ' → ' + (r.salida||'') + ')? No se puede deshacer.')) return;
+    const liberar = confirm('¿Liberar también esas fechas en el calendario?\n\nAceptar = quedan libres\nCancelar = siguen ocupadas');
+    reservasRef.doc(id).delete().then(()=>{
+      comprobantesRef.doc(id).delete().catch(()=>{});
+      comprobantesRef.doc(id+'_resto').delete().catch(()=>{});
+      if(liberar && r.entrada && r.salida){
+        const ids = { 'Casa Verde':'verde', 'Casa Blanca':'blanca', 'Casa Roja':'roja', 'Casa Marrón':'marron', 'Casa Marron':'marron' };
+        const cab = ids[r.cabana];
+        if(cab){
+          const fechas = []; let d = new Date(r.entrada+'T00:00:00'); const fin = new Date(r.salida+'T00:00:00');
+          while(d <= fin){ fechas.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1); }
+          db.collection('calendario').doc('ocupadas').set({ [cab]: firebase.firestore.FieldValue.arrayRemove(...fechas) }, { merge:true });
+        }
+      }
+      alert(liberar ? 'Reserva eliminada y fechas liberadas' : 'Reserva eliminada');
+    }).catch(()=>alert('No se pudo eliminar. Revisá la conexión.'));
+  }
+
   function pagoCompleto(id){
     const r = reservas.find(x=>x.id===id); if(!r) return;
     const senia = parseFloat(document.getElementById('p-senia-'+id).value)||0;
@@ -472,6 +493,7 @@
           ${(r.estado==='pendiente' || !r.tel) ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="avisarCliente('${r.id}')">💬 Avisar al cliente</button>`}
           ${r.estado==='pendiente' ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="enviarACasera('${r.id}')">🏠 Mensaje para Yami</button>`}
           ${(falta && r.estado!=='pendiente' && r.pago_verificado!==false && (!r.yami_avisado || (r.tel && !r.cliente_avisado && !r.comprobante_subido))) ? `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="yaAvisado('${r.id}')">✔ Ya avisé a los dos</button>` : ''}
+          <button class="btn-pago" style="display:block;width:100%;margin-top:1.2rem;background:none;border:1px solid #e03030;color:#e03030" onclick="eliminarReserva('${r.id}')">🗑 Eliminar reserva</button>
         </div>`;
     };
     lista.innerHTML =

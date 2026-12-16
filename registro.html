@@ -498,6 +498,7 @@
     };
     lista.innerHTML =
       (reservandoAhora.length ? '<div class="vacio">🕐 '+(reservandoAhora.length===1?'Alguien está':reservandoAhora.length+' personas están')+' reservando ahora (todavía sin comprobante). Aparece acá cuando lo suba.</div>' : '') +
+      avisoDiasSueltos() +
       (paraRevisar.length ? '<div class="separador separador-alerta">⏳ Para revisar</div>' + paraRevisar.map(tarjeta).join('') : '') +
       (faltaYami.length ? '<div class="separador separador-alerta">🏠 Falta avisar a Yami</div>' + faltaYami.map(tarjeta).join('') : '') +
       (faltaCobrar.length ? '<div class="separador separador-alerta">⚠️ Falta cobrar</div>' + faltaCobrar.map(tarjeta).join('') : '') +
@@ -506,7 +507,44 @@
       (pasadas.length ? '<div class="separador">Ya pasaron</div><div class="pasadas">' + pasadas.map(tarjeta).join('') + '</div>' : '');
   }
 
+  // 16/12/2026: días en rojo del calendario que no tienen ninguna reserva (para detectarlos y liberarlos)
+  let ocupadasDoc = {};
+  function diasSinReserva(){
+    const _h=new Date(), hoy=_h.getFullYear()+'-'+String(_h.getMonth()+1).padStart(2,'0')+'-'+String(_h.getDate()).padStart(2,'0');
+    const nombres={verde:'Casa Verde',blanca:'Casa Blanca',roja:'Casa Roja',marron:'Casa Marrón'};
+    const sinAc=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const out=[];
+    Object.keys(nombres).forEach(cab=>{
+      const dias=(ocupadasDoc[cab]||[]).filter(k=>k>=hoy).sort();
+      const sueltos=dias.filter(k=>!reservas.some(r=>sinAc(r.cabana).includes(cab) && (r.entrada||'')<=k && k<=(r.salida||'')));
+      sueltos.forEach(k=>out.push({cab, nombre:nombres[cab], k}));
+    });
+    return out;
+  }
+  function avisoDiasSueltos(){
+    const l=diasSinReserva(); if(!l.length) return '';
+    const porCasa={}; l.forEach(x=>{ (porCasa[x.cab]=porCasa[x.cab]||{nombre:x.nombre,dias:[]}).dias.push(x.k); });
+    const f=k=>k.slice(8,10)+'-'+k.slice(5,7);
+    return '<div class="separador separador-alerta">⚠️ Días en rojo sin reserva</div>' + Object.keys(porCasa).map(cab=>{
+      const c=porCasa[cab];
+      return `<div class="tarjeta" style="border:2px solid #e0a030;background:#fff8e6;padding:1rem;border-radius:14px;margin-bottom:0.8rem">
+        <b>${c.nombre}</b>: ${c.dias.map(f).join(', ')}<br>
+        <span style="font-size:0.9rem;color:#666">Están ocupados en el calendario pero no hay ninguna reserva cargada. Si es de Airbnb o lo marcaste vos, está bien. Si no, liberalos.</span>
+        <button class="btn-pago" style="display:block;width:100%;margin-top:0.7rem;background:#2d7a3a;color:#fff" onclick="liberarSueltos('${cab}')">✅ Liberar estos días</button>
+      </div>`;
+    }).join('');
+  }
+  function liberarSueltos(cab){
+    const dias=diasSinReserva().filter(x=>x.cab===cab).map(x=>x.k);
+    if(!dias.length) return;
+    if(!confirm('¿Liberar '+dias.length+' día(s)? Van a quedar libres en el calendario.')) return;
+    db.collection('calendario').doc('ocupadas').set({ [cab]: firebase.firestore.FieldValue.arrayRemove(...dias) }, { merge:true })
+      .then(()=>alert('Listo, días liberados'))
+      .catch(()=>alert('No se pudo guardar. Revisá la conexión.'));
+  }
+
   function escucharReservas(){
+    db.collection('calendario').doc('ocupadas').onSnapshot(d=>{ ocupadasDoc=d.data()||{}; if(!abierta) render(); }, ()=>{});
     reservasRef.onSnapshot((snap) => {
       reservas = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
       borrarComprobantesViejos();

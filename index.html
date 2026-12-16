@@ -241,9 +241,9 @@
     titular: "Ruben Isaac Akselman (Mercado Pago)",  // <-- nombre del titular de la cuenta
     seniaPct: 0.5                  // porcentaje de la seña (0.5 = 50%)
   };
-  const MINUTOS_PENDIENTE = 30; // la reserva pendiente (sin confirmar) se libera sola a los 30 minutos
+  const MINUTOS_PENDIENTE = 10; // 16/12/2026: la reserva pendiente (sin confirmar) se libera sola a los 10 minutos (antes 30)
   const HORA_DORMIR = 22;      // de noche (desde las 22 hasta las 8) no se libera nada
-  const HORA_DESPERTAR = 8;    // si vence de noche, se libera a las 8:30 (8 + 30 minutos)
+  const HORA_DESPERTAR = 8;    // si vence de noche, se libera a las 8:10 (8 + 10 minutos)
   const RESERVA_ONLINE = true;
 
   const firebaseConfig = {
@@ -901,7 +901,7 @@
       finally{ limpiando.delete(v.id); }
     }
   }
-  // Las reservas pendientes se liberan solas a los 30 minutos (de noche, a las 8:30). Se revisa cada minuto.
+  // Las reservas pendientes se liberan solas a los 10 minutos (de noche, a las 8:10). Se revisa cada minuto.
   setInterval(limpiarPendientesVencidas, 60000);
 
   function confirmarPendiente(id){

@@ -439,7 +439,7 @@
     const aRevisar = r => r.estado==='pendiente' || r.pago_verificado===false || r.resto_verificado===false;
     // Reservas online que el cliente está haciendo AHORA y todavía no subió el comprobante: no se muestran
     // (las fechas igual quedan bloqueadas en el calendario; si no suben el comprobante, se borran solas)
-    const enCurso = r => r.estado==='pendiente' && !r.comprobante_subido && r.creado_ms && (Date.now()-r.creado_ms) < 40*60000;
+    const enCurso = r => r.estado==='pendiente' && !r.comprobante_subido && r.creado_ms && (Date.now()-r.creado_ms) < 15*60000;
     const reservandoAhora = ordenadas.filter(enCurso);
     ordenadas = ordenadas.filter(r => !enCurso(r));
     const paraRevisar = ordenadas.filter(aRevisar);

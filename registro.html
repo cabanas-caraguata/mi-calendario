@@ -497,7 +497,7 @@
         </div>`;
     };
     lista.innerHTML =
-      (reservandoAhora.length ? '<div class="vacio">🕐 '+(reservandoAhora.length===1?'Alguien está':reservandoAhora.length+' personas están')+' reservando ahora (todavía sin comprobante). Aparece acá cuando lo suba.</div>' : '') +
+      (reservandoAhora.length ? '<div class="vacio">🕐 '+(reservandoAhora.length===1?'Alguien está':reservandoAhora.length+' personas están')+' reservando ahora (todavía sin comprobante): '+reservandoAhora.map(r=>(r.cabana||'')+' '+String(r.entrada||'').slice(8,10)+'-'+String(r.entrada||'').slice(5,7)+' → '+String(r.salida||'').slice(8,10)+'-'+String(r.salida||'').slice(5,7)).join(', ')+'. Aparece acá cuando lo suba; si no paga, se borra sola y las fechas se liberan.</div>' : '') +
       avisoDiasSueltos() +
       (paraRevisar.length ? '<div class="separador separador-alerta">⏳ Para revisar</div>' + paraRevisar.map(tarjeta).join('') : '') +
       (faltaYami.length ? '<div class="separador separador-alerta">🏠 Falta avisar a Yami</div>' + faltaYami.map(tarjeta).join('') : '') +

@@ -38,6 +38,7 @@
   .dia.pasado { opacity:0.3; cursor:default; }
   .dia.libre { background:var(--libre); color:#2d6e3a; }
   .dia.ocupado { background:var(--ocupado); color:white; }
+  .dia.ocupado.sin-confirmar { background:#f4a0a0; color:#7a1c1c; }
   .dia.seleccionado { background:var(--sel); color:#5a4000; font-weight:700; }
   .dia.rango { background:var(--rango); color:#5a4000; }
   .resumen-card { margin:0 0.8rem 0.5rem; background:#f9f6f0; border:1px solid #e0d8cc; border-radius:10px; padding:0.8rem 1rem; font-size:0.85rem; }
@@ -1577,7 +1578,7 @@
       if(esEnt||esSal) cls+=' seleccionado';
       else if(esRango) cls+=' rango';
       else if(esPas) cls+=' pasado';
-      else if(esOc) cls+=' ocupado';
+      else if(esOc) cls+=' ocupado'+(admin && !diaConfirmado(cabId,k) ? ' sin-confirmar' : '');
       else cls+=' libre';
       div.className=cls; div.textContent=d;
       if(!esPas) div.onclick=()=>{
@@ -1688,6 +1689,7 @@
         <div class="leyenda leyenda-casa">
           <div class="leyenda-item"><div class="dot" style="background:#d4ead7"></div> Disponible</div>
           <div class="leyenda-item"><div class="dot" style="background:#e03030"></div> Ocupado</div>
+          ${admin?'<div class="leyenda-item"><div class="dot" style="background:#f4a0a0"></div> Sin reserva confirmada</div>':''}
           <div class="leyenda-item"><div class="dot" style="background:#f0c040"></div> Seleccionado</div>
         </div>
         <div class="instruccion">Toca la fecha de entrada</div>
@@ -1744,9 +1746,16 @@
     mostrarToast('Sin conexion a la lista de feriados');
   });
 
+  // 16/12/2026: en modo admin, los días ocupados sin una reserva confirmada se ven en rojo clarito
+  function diaConfirmado(cabId,k){
+    const cab=CABANAS.find(c=>c.id===cabId); if(!cab) return true;
+    const n=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    return reservas.some(r=>n(r.cabana)===n(cab.nombre) && r.estado!=='pendiente' && (r.entrada||'')<=k && k<=(r.salida||''));
+  }
+
   reservasRef.onSnapshot((snap)=>{
     reservas = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    if (admin) renderRegistro();
+    if (admin) { renderRegistro(); try{ CABANAS.forEach(c=>renderizarCabana(c.id)); }catch(e){} }
     if (!snap.metadata || !snap.metadata.fromCache){ limpiarPendientesVencidas(); if(CONFIRMAR_ID) mostrarPanelConfirmar(); else if(COMPROBANTE_LINK) mostrarSubirComprobante(); else if(PAGAR_LINK) mostrarPagarDesdeLink(); else revisarCaseraPend(); }
   }, (err)=>{
     mostrarToast('Sin conexion al registro de reservas');

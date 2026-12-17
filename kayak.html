@@ -153,7 +153,7 @@
           <div class="precio">Medio día<br><span style="font-size:0.75rem">8 a 13 o 13 a 18 hs</span><b>${plata(PRECIO.manana)}</b></div>
           <div class="precio">Día completo<br><span style="font-size:0.75rem">8 a 18 hs</span><b>${plata(PRECIO.dia)}</b></div>
         </div>
-        <div class="nota">Precio por kayak. Tenemos ${TOTAL_KAYAKS} kayaks. Chaleco salvavidas incluido y obligatorio. Se reservan pagando por adelantado.</div>
+        <div class="nota">Precio por kayak. Tenemos ${TOTAL_KAYAKS} kayaks. Chaleco salvavidas y silbato incluidos; el chaleco es obligatorio. Se reservan pagando por adelantado.</div>
       </div>
       <div class="card">
         <h2>Reservá tu kayak</h2>
@@ -168,8 +168,8 @@
           <input id="tel" name="tel" type="tel" autocomplete="tel" value="${esc(tel)}" placeholder="Ej: 1155667788">
           <label for="casa">¿En qué casa están?</label>
           <select id="casa">${['', ...CASAS].map(c => `<option value="${c}" ${c===casa?'selected':''}>${c||'Elegí la casa'}</option>`).join('')}</select>
-          <div style="background:#fff4e5;border:1px solid #f0c27b;border-radius:10px;padding:0.7rem 0.9rem;margin:0.8rem 0;font-size:0.9rem;line-height:1.45"><b>⚠️ Reglas de uso del kayak</b><br>Remar en el arroyo tiene riesgos (caídas al agua, corriente, lanchas). Para usar el kayak:<br>👉 Tenés que saber nadar.<br>👉 El chaleco salvavidas va puesto y abrochado todo el tiempo.<br>👉 Nada de alcohol antes ni durante el paseo.<br>👉 Los kayaks son individuales: prohibido para menores de 18.<br>👉 No se sale con tormenta, viento fuerte ni de noche. Hay que volver antes de que termine el turno.<br>👉 Remá cerca de la costa y alejate de las lanchas.<br>👉 Antes de salir, revisá el kayak y el chaleco: si algo está mal, avisale a Yami y no salgas.<br>👉 No claves los remos en el fondo ni los uses para empujarte contra la costa: se rompen.<br>👉 Si se rompe o se pierde algo, se cobra el arreglo o la reposición.<br>👉 <b>El uso del kayak es bajo tu propia responsabilidad:</b> Cabañas Caraguatá no se hace responsable por accidentes causados por no cumplir estas reglas, por otras embarcaciones (lanchas, olas, choques), por el estado del río o del clima, ni por no saber nadar.</div>
-          <label style="display:flex;gap:0.6rem;align-items:flex-start;font-weight:500;font-size:0.9rem;line-height:1.4;margin-top:0.8rem;cursor:pointer"><input type="checkbox" id="acepto" style="width:22px;height:22px;flex:none;margin-top:1px"><span>Leí todo y acepto las reglas de uso. Quienes usen los kayaks son mayores de 18, saben nadar, las van a cumplir y los usan bajo su propia responsabilidad.</span></label>
+          <div style="background:#fff4e5;border:1px solid #f0c27b;border-radius:10px;padding:0.7rem 0.9rem;margin:0.8rem 0;font-size:0.9rem;line-height:1.45"><b>⚠️ Reglas de uso del kayak</b><br>Remar en el arroyo tiene riesgos (caídas al agua, corriente, lanchas). Para usar el kayak:<br>👉 Tenés que saber nadar.<br>👉 El chaleco salvavidas va puesto y abrochado todo el tiempo.<br>👉 Nada de alcohol antes ni durante el paseo.<br>👉 Los kayaks son individuales: prohibido para menores de 18.<br>👉 No se sale con tormenta, viento fuerte ni de noche. Hay que volver antes de que termine el turno.<br>👉 Remá cerca de la costa y alejate de las lanchas.<br>👉 Antes de salir, revisá el kayak y el chaleco: si algo está mal, avisanos y no salgas.<br>👉 No claves los remos en el fondo ni los uses para empujarte contra la costa: se rompen.<br>👉 Si se rompe o se pierde algo, se cobra el arreglo o la reposición.<br>👉 <b>El uso del kayak es bajo tu propia responsabilidad:</b> Cabañas Caraguatá no se hace responsable por accidentes causados por no cumplir estas reglas, por otras embarcaciones (lanchas, olas, choques), por el estado del río o del clima, ni por no saber nadar.</div>
+          <label style="display:flex;gap:0.6rem;align-items:flex-start;font-weight:500;font-size:0.9rem;line-height:1.4;margin-top:0.8rem;cursor:pointer"><input type="checkbox" id="acepto" style="width:22px;height:22px;flex:none;margin-top:1px"><span>Leí todo, acepto las reglas de uso y recibí chaleco salvavidas y silbato. Quienes usen los kayaks son mayores de 18, saben nadar, las van a cumplir y los usan bajo su propia responsabilidad.</span></label>
           <div class="total"><span>Total</span><span>${plata(total)}</span></div>
           <div id="error" class="err"></div>
           <button class="btn btn-ok" id="btn-reservar" onclick="reservar()">Reservar y pagar</button>` : ''}
@@ -277,7 +277,7 @@
       <div class="card">
         <h2>✅ ¡Kayak reservado!</h2>
         <div class="ok-box">${resumen(r)}</div>
-        <div class="nota">Mandale este mensaje a Yami, la casera, así te deja el kayak listo con el chaleco salvavidas. ¡A disfrutar del arroyo! 🌿</div>
+        <div class="nota">Mandale este mensaje a Yami, la casera, así te deja el kayak listo con el chaleco salvavidas y el silbato. ¡A disfrutar del arroyo! 🌿</div>
         <a class="btn btn-ok" href="${wa}">📲 Último paso: avisale a Yami por WhatsApp</a>
         <div class="nota">Se abre tu WhatsApp con el mensaje ya escrito: solo tocá <b>Enviar ➤</b>. Tranqui, no te vamos a pedir ningún código ni contraseña 🔒</div>
       </div>`;

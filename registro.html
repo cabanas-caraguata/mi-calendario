@@ -78,7 +78,7 @@
     </div>
     <div class="resumen" id="resumen"></div>
     <div id="aviso-contenedor"></div>
-    <input id="buscador" type="search" placeholder="🔍 Buscar: nombre, teléfono o casa" oninput="render()" autocomplete="off" style="width:100%;box-sizing:border-box;padding:0.7rem 0.9rem;margin:0.6rem 0;border:2px solid #d8cdb8;border-radius:12px;font-size:1.05rem;background:#fff">
+    <input id="buscador" type="search" placeholder="🔍 Buscar: nombre, teléfono, casa o fecha (16-1)" oninput="render()" autocomplete="off" style="width:100%;box-sizing:border-box;padding:0.7rem 0.9rem;margin:0.6rem 0;border:2px solid #d8cdb8;border-radius:12px;font-size:1.05rem;background:#fff">
     <div id="lista"></div>
   </div>
 </div>
@@ -410,7 +410,23 @@
     // 12/12/2026: buscador (nombre, teléfono, casa o notas)
     const sinAc = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     const q = sinAc((document.getElementById('buscador')||{}).value||'').trim();
-    if(q){
+    // 18/12/2026: también busca por fecha: "16al17-1", "16 al 17/1", "16-1", "16/1", "16 de enero", "16 al 17 de enero" (+ casa opcional)
+    const fb = fechasBuscadas_(q);
+    if(q && fb){
+      const resto = fb.resto;
+      ordenadas = ordenadas.filter(r => {
+        if(resto && !sinAc((r.nombre||'')+' '+(r.cabana||'')+' '+(r.notas||'')).includes(resto)) return false;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(r.entrada||'')) return false;
+        const fin = /^\d{4}-\d{2}-\d{2}$/.test(r.salida||'') ? r.salida : r.entrada;
+        for(let d=new Date(r.entrada+'T12:00:00'), n=0; n<60; d.setDate(d.getDate()+1), n++){
+          const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          if(k>fin) break;
+          if(fb.dias.has(k.slice(5))) return true;
+        }
+        return false;
+      });
+      if(!ordenadas.length){ lista.innerHTML = '<div class="vacio">No encontré ninguna reserva en esa fecha</div>'; return; }
+    } else if(q){
       const qd = q.replace(/\D/g,'');
       ordenadas = ordenadas.filter(r => sinAc((r.nombre||'')+' '+(r.cabana||'')+' '+(r.notas||'')).includes(q) || (qd.length>=3 && String(r.tel||'').replace(/\D/g,'').includes(qd)));
       if(!ordenadas.length){ lista.innerHTML = '<div class="vacio">No encontré ninguna reserva con eso</div>'; return; }
@@ -505,6 +521,26 @@
       '<div class="separador" style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem">Hoy y próximas' + (pasadas.length ? '<a href="#" onclick="document.getElementById(\'ya-pasaron\').scrollIntoView({behavior:\'smooth\'});return false" style="font-family:Inter,sans-serif;font-size:0.95rem;color:#2d6a8a;white-space:nowrap">Ya pasaron ⬇</a>' : '') + '</div>' +
       (proximas.length ? proximas.map(tarjeta).join('') : '<div class="vacio">No hay reservas para hoy ni próximas</div>') +
       (pasadas.length ? '<div class="separador" id="ya-pasaron">Ya pasaron</div><div class="pasadas">' + pasadas.map(tarjeta).join('') + '</div>' : '');
+  }
+
+  // 18/12/2026: lee una fecha o un rango escrito en el buscador. Devuelve {dias: Set('MM-DD'), resto: texto que sobra (ej. la casa)} o null
+  function fechasBuscadas_(q){
+    const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+    const mesDe = x => /^\d+$/.test(x) ? +x : (MES[x]||0);
+    let m = q.match(/(\d{1,2})\s*(?:al|a)\s*(\d{1,2})\s*(?:[-\/.]\s*(\d{1,2})|de\s+([a-z]+))/);
+    let d1, d2, mes;
+    if(m){ d1=+m[1]; d2=+m[2]; mes=mesDe(m[3]||m[4]); }
+    else {
+      m = q.match(/(\d{1,2})\s*(?:[-\/.]\s*(\d{1,2})(?![\d])|de\s+([a-z]+))/);
+      if(!m) return null;
+      d1=d2=+m[1]; mes=mesDe(m[2]||m[3]);
+    }
+    if(!mes || mes>12 || d1<1 || d1>31 || d2<1 || d2>31) return null;
+    const dias=new Set();
+    let f=new Date(2027, d2<d1 ? mes-2 : mes-1, d1), hasta=new Date(2027, mes-1, d2);
+    for(let i=0;i<40 && f<=hasta;i++){ dias.add(String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0')); f.setDate(f.getDate()+1); }
+    const resto=(q.slice(0,m.index)+' '+q.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim();
+    return {dias, resto};
   }
 
   // 16/12/2026: días en rojo del calendario que no tienen ninguna reserva (para detectarlos y liberarlos)

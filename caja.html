@@ -583,9 +583,11 @@ function llegadas(){
  if(!$('llegLista'))return;
  if(!RES){$('llegLista').innerHTML='<p class="nota">Cargando reservas…</p>';return}
  const h=hoy(),man=(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
- const lista=RES.filter(r=>r.entrada&&r.salida&&String(r.salida)>=h).sort((a,b)=>String(a.entrada).localeCompare(String(b.entrada))||String(a.cabana).localeCompare(String(b.cabana)));
+ // 18/12/2026: también las que ya se fueron (último mes) y todavía deben plata, para que Yami pueda anotar lo que cobró
+ const haceMes=(()=>{const d=new Date();d.setDate(d.getDate()-31);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+ const lista=RES.filter(r=>r.entrada&&r.salida&&(String(r.salida)>=h||(String(r.salida)>=haceMes&&r.estado!=='pendiente'&&saldoR(r)>0))).sort((a,b)=>String(a.entrada).localeCompare(String(b.entrada))||String(a.cabana).localeCompare(String(b.cabana)));
  if(!lista.length){$('llegLista').innerHTML='<p class="nota">No hay reservas próximas.</p>';return}
- const grupos=[['🏠 Están ahora / entran hoy',r=>r.entrada<=h],['🌅 Entran mañana',r=>r.entrada===man],['📅 Próximas',r=>r.entrada>man]];
+ const grupos=[['⚠️ Ya se fueron y falta cobrar',r=>r.salida<h],['🏠 Están ahora / entran hoy',r=>r.entrada<=h&&r.salida>=h],['🌅 Entran mañana',r=>r.entrada===man],['📅 Próximas',r=>r.entrada>man]];
  let html='';
  grupos.forEach(([tit,f])=>{const g=lista.filter(f);if(!g.length)return;html+='<h2>'+tit+'</h2>';
   g.forEach(r=>{const c=idCasa(r.cabana);const sal=saldoR(r);const tel=String(r.tel||'').replace(/\D/g,'');

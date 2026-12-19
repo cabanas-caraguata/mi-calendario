@@ -759,7 +759,7 @@
         <div style="font-size:0.8rem;color:#6b6254">Alias para depositar la seña:</div>
         <div class="alias-txt" id="alias-txt">${PAGO.alias}</div>
         <div style="font-size:0.85rem;margin-top:0.2rem">Titular: <strong>${PAGO.titular}</strong></div>
-        <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div class="pasos-alias">👉 Tocá <strong>Copiar alias</strong> (este botón no paga, solo lo copia)<br>👉 Tocá el botón verde de abajo <strong>Reservar mis fechas</strong>: quedan a tu nombre<br>👉 Transferí la seña desde la app de tu banco o de Mercado Pago<br>👉 Subí el comprobante con el link que te queda en WhatsApp ✅</div>
+        <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div class="pasos-alias">👉 Tocá <strong>Copiar alias</strong> (este botón no paga, solo lo copia)<br>👉 Tocá el botón verde de abajo <strong>Reservar mis fechas</strong>: quedan a tu nombre y se abre tu WhatsApp (tocá Enviar)<br>👉 Transferí la seña desde la app de tu banco o de Mercado Pago<br>👉 Subí el comprobante con el link que te queda en WhatsApp ✅</div>
       </div>
       <div class="nota" style="font-size:0.82rem;color:#2c241b;line-height:1.45;background:#f5f0e8;border-radius:8px;padding:0.6rem 0.7rem;margin:0.5rem 0">
         👥 La ${cab.nombre} es para <strong>${cab.capacidad.replace(/\D/g,'')} personas como máximo</strong>. Si son más, consultanos por WhatsApp antes de reservar.<br>
@@ -1287,9 +1287,13 @@
       const reloj=`<div class="nota" style="font-size:0.85rem;color:#c62828;font-weight:700">⏱️ Tenés ${MINUTOS_PENDIENTE} minutos para subir el comprobante. Si no, la reserva se elimina sola.</div>`;
       if(forzar){
         const msgWa='RESERVA ONLINE\n\n📅 Reserva '+r.cabana+': del '+f(r.entrada)+' al '+f(r.salida)+'\n💰 Seña: '+formatPrecio(r.senia_pedida||0)+' al alias '+PAGO.alias+'\nTitular: '+PAGO.titular+'\n\n👇 Cuando transfieras, subí el comprobante en este link y tu fecha queda confirmada:\n'+CAL_URL+'?comprobante='+r.id+'\n\n⏱️ Tenés '+MINUTOS_PENDIENTE+' minutos para subirlo, si no la reserva se elimina sola.';
+        // 19/12/2026: se abre WhatsApp solo, con el mensaje listo (el cliente toca Enviar). Esta pantalla queda de respaldo.
+        const urlWa=waLink(WHATSAPP, msgWa);
         html=`<h3>✅ ¡Tus fechas quedaron reservadas!</h3>`+datos+
-          alias(`👉 Copiá el alias y transferí la seña desde tu banco o Mercado Pago<br>👉 Tocá el botón verde: te queda en WhatsApp el link para <strong>subir el comprobante</strong> ✅`)+reloj+
-          `<a class="btn-ok" style="text-decoration:none;text-align:center;box-sizing:border-box;background:#25d366" href="${waLink(WHATSAPP, msgWa)}">📲 Confirmar por WhatsApp</a>`;
+          `<div class="aviso-comprobante"><div class="titulo">📲 Se abrió tu WhatsApp</div>Tocá <strong>Enviar ➤</strong>: ahí te queda el link para <strong>subir el comprobante</strong> cuando transfieras ✅<br>Si no se abrió, tocá el botón verde de abajo.</div>`+
+          alias(`👉 Copiá el alias y transferí la seña desde tu banco o Mercado Pago<br>👉 Subí el comprobante con el link que te quedó en WhatsApp ✅`)+reloj+
+          `<a class="btn-ok" style="text-decoration:none;text-align:center;box-sizing:border-box;background:#25d366" href="${urlWa}">📲 Abrir WhatsApp</a>`;
+        setTimeout(()=>{ window.location.href=urlWa; }, 400);
       } else {
         // 19/12/2026: entra desde el link de WhatsApp → lo primero es el botón para subir el comprobante
         html=`<h3>📎 Subí tu comprobante</h3>

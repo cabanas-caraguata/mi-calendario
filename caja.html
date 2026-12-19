@@ -176,8 +176,12 @@ function arrancar(modo){
  render();conectar();verTab('lleg');if(ADMIN)cargarKay();
 }
 $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='Abriendo…';
- try{const m=await entrar($('pw').value);try{localStorage.setItem('cajaYami',$('pw').value)}catch(_){}arrancar(m)}
- catch(_){$('lerr').textContent='Contraseña incorrecta'}};
+ // 19/12/2026: si la contraseña está bien pero falla otra cosa, mostrar el error real (antes decía "contraseña incorrecta" igual)
+ if(!(window.crypto&&crypto.subtle)){$('lerr').textContent='Este navegador no puede abrir la caja: abrila con Chrome (actualizado)';return}
+ let m;
+ try{m=await entrar($('pw').value)}catch(_){$('lerr').textContent='Contraseña incorrecta';return}
+ try{localStorage.setItem('cajaYami',$('pw').value)}catch(_){}
+ try{arrancar(m)}catch(err){$('login').style.display='block';$('app').style.display='none';$('lerr').textContent='La contraseña está bien, pero falló al abrir: '+(err&&err.message||err)}};
 $('salir').onclick=()=>{try{localStorage.removeItem('cajaYami')}catch(_){}location.reload()};
 (async()=>{let g=null;try{g=localStorage.getItem('cajaYami')}catch(_){}
  const h=decodeURIComponent(location.hash.slice(1));

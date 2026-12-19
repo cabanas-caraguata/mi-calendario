@@ -755,24 +755,16 @@
         <div>Seña para reservar (${pct}%)</div>
         <div class="seña-monto">${formatPrecio(senia)}</div>
       </div>
-      <div class="alias-box">
-        <div style="font-size:0.8rem;color:#6b6254">Alias para depositar la seña:</div>
-        <div class="alias-txt" id="alias-txt">${PAGO.alias}</div>
-        <div style="font-size:0.85rem;margin-top:0.2rem">Titular: <strong>${PAGO.titular}</strong></div>
-        <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div class="pasos-alias">👉 Tocá <strong>Copiar alias</strong> (este botón no paga, solo lo copia)<br>👉 Tocá el botón verde de abajo <strong>Reservar mis fechas</strong>: quedan a tu nombre y se abre tu WhatsApp (tocá Enviar)<br>👉 Transferí la seña desde la app de tu banco o de Mercado Pago<br>👉 Subí el comprobante con el link que te queda en WhatsApp ✅</div>
-      </div>
       <div class="nota" style="font-size:0.82rem;color:#2c241b;line-height:1.45;background:#f5f0e8;border-radius:8px;padding:0.6rem 0.7rem;margin:0.5rem 0">
         👥 La ${cab.nombre} es para <strong>${cab.capacidad.replace(/\D/g,'')} personas como máximo</strong>. Si son más, consultanos por WhatsApp antes de reservar.<br>
         📌 La seña reserva la casa solo para vos (dejamos de ofrecerla a otros), por eso no se devuelve si cancelás. El resto lo pagás al llegar.<br>
         🔒 Nuestro <strong>único</strong> número para reservas es el 11 5846-7707, el mismo de todos nuestros reels.<br>
         🎥 ¿Querés ver el lugar antes? Hacé una videollamada con <strong>Yami</strong>, nuestra casera, que vive en la isla: 11 3365-2352.
       </div>
-      <div class="nota" style="font-size:0.85rem;color:#2c241b;line-height:1.45">
-        ⏱️ <strong>Tenés ${MINUTOS_PENDIENTE} minutos para subir el comprobante.</strong> Si no, la reserva se elimina sola y las fechas se liberan.
-      </div>
       <div class="aviso-comprobante">
-        <div class="titulo">📎 El comprobante se sube desde el link que te queda en WhatsApp</div>
-        Así tu reserva queda <strong>confirmada al instante</strong> ✅ y nadie más puede tomar tus fechas.
+        <div class="titulo">📲 Tocá el botón verde y se abre tu WhatsApp</div>
+        Tocá <strong>Enviar</strong> y te queda ahí el <strong>alias</strong> para pagar la seña y el <strong>link para subir el comprobante</strong> ✅<br>
+        ⏱️ Tenés ${MINUTOS_PENDIENTE} minutos para subirlo; si no, la reserva se elimina sola.
       </div>
       <button class="btn-ok" id="btn-ya-deposite" onclick="confirmarReservaOnline()">✅ Reservar mis fechas</button>
       <button class="btn-cancelar" onclick="cerrarReserva()">Cancelar</button>

@@ -106,7 +106,8 @@
   .modal-caja .seña-monto { font-size:1.6rem; font-weight:700; }
   .modal-caja .alias-box { border:1px dashed #b9ad98; border-radius:10px; padding:0.6rem; margin:0.6rem 0; }
   .modal-caja .alias-txt { font-family:monospace; font-size:1.05rem; font-weight:700; word-break:break-all; }
-  .modal-caja .btn-copiar { background:#2c241b; color:#fff; border:none; border-radius:8px; padding:0.45rem 0.8rem; font-size:0.85rem; cursor:pointer; margin-top:0.4rem; }
+  .modal-caja .btn-copiar { display:block; width:100%; background:#e65100; color:#fff; border:none; border-radius:10px; padding:0.9rem 0.8rem; font-size:1.15rem; font-weight:700; cursor:pointer; margin-top:0.6rem; box-shadow:0 2px 6px rgba(230,81,0,0.35); }
+  .modal-caja .pasos-alias { font-size:0.88rem; color:#2c241b; margin-top:0.5rem; line-height:1.5; background:#fff3e0; border-radius:8px; padding:0.5rem 0.6rem; }
   .modal-caja .nota { font-size:0.78rem; color:#6b6254; margin:0.5rem 0; }
   .modal-caja .btn-ok { display:block; width:100%; background:#2f7d4f; color:#fff; border:none; border-radius:10px; padding:0.8rem; font-size:0.95rem; font-weight:600; cursor:pointer; margin-top:0.6rem; }
   .modal-caja .btn-ok[disabled] { opacity:0.6; cursor:wait; }
@@ -758,7 +759,7 @@
         <div style="font-size:0.8rem;color:#6b6254">Alias para depositar la seña:</div>
         <div class="alias-txt" id="alias-txt">${PAGO.alias}</div>
         <div style="font-size:0.85rem;margin-top:0.2rem">Titular: <strong>${PAGO.titular}</strong></div>
-        <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div style="font-size:0.78rem;color:#6b6254;margin-top:0.35rem;line-height:1.35">Este botón <strong>solo copia el alias</strong>, no paga. La transferencia la hacés desde la app de tu banco o de Mercado Pago, pegando el alias ahí.</div>
+        <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div class="pasos-alias">👉 Tocá <strong>Copiar alias</strong> (este botón no paga, solo lo copia)<br>👉 Abrí la app de tu banco o de Mercado Pago, pegá el alias y transferí<br>👉 Volvé a esta página y <strong>subí el comprobante</strong> ✅</div>
       </div>
       <div class="nota" style="font-size:0.82rem;color:#2c241b;line-height:1.45;background:#f5f0e8;border-radius:8px;padding:0.6rem 0.7rem;margin:0.5rem 0">
         👥 La ${cab.nombre} es para <strong>${cab.capacidad.replace(/\D/g,'')} personas como máximo</strong>. Si son más, consultanos por WhatsApp antes de reservar.<br>
@@ -1118,7 +1119,7 @@
           <div style="font-size:0.8rem;color:#6b6254">Alias para transferir:</div>
           <div class="alias-txt">${PAGO.alias}</div>
           <div style="font-size:0.85rem;margin-top:0.2rem">Titular: <strong>${PAGO.titular}</strong></div>
-          <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div style="font-size:0.78rem;color:#6b6254;margin-top:0.35rem;line-height:1.35">Este botón <strong>solo copia el alias</strong>, no paga. La transferencia la hacés desde la app de tu banco o de Mercado Pago, pegando el alias ahí.</div>
+          <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div class="pasos-alias">👉 Tocá <strong>Copiar alias</strong> (este botón no paga, solo lo copia)<br>👉 Abrí la app de tu banco o de Mercado Pago, pegá el alias y transferí<br>👉 Volvé a esta página y <strong>subí el comprobante</strong> ✅</div>
         </div>
         <div class="nota" style="font-size:0.85rem;color:#2c241b;line-height:1.45">Copiá el alias y hacé la transferencia. Después poné <strong>cuánto transferiste</strong>, tocá el botón verde y elegí la foto o el PDF del comprobante ✅</div>
         <label style="display:block;font-size:0.9rem;font-weight:700;color:#2c241b;margin-top:0.4rem">¿Cuánto transferiste?</label>
@@ -1286,7 +1287,7 @@
           <div style="font-size:0.8rem;color:#6b6254">¿Todavía no pagaste? Alias:</div>
           <div class="alias-txt">${PAGO.alias}</div>
           <div style="font-size:0.85rem;margin-top:0.2rem">Titular: <strong>${PAGO.titular}</strong></div>
-          <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div style="font-size:0.78rem;color:#6b6254;margin-top:0.35rem;line-height:1.35">Este botón <strong>solo copia el alias</strong>, no paga. La transferencia la hacés desde la app de tu banco o de Mercado Pago, pegando el alias ahí.</div>
+          <button class="btn-copiar" onclick="copiarAlias()">📋 Copiar alias</button><div class="pasos-alias">👉 Tocá <strong>Copiar alias</strong> (este botón no paga, solo lo copia)<br>👉 Abrí la app de tu banco o de Mercado Pago, pegá el alias y transferí<br>👉 Volvé a esta página y <strong>subí el comprobante</strong> ✅</div>
         </div>
         <div class="nota" style="font-size:0.85rem;color:#2c241b">Cuando pagues, tocá el botón y elegí la foto o el PDF del comprobante.</div>
         <div class="nota" style="font-size:0.85rem;color:#c62828;font-weight:700">⏱️ Tenés ${MINUTOS_PENDIENTE} minutos para subirlo. Si no, la reserva se elimina sola.</div>

@@ -1278,7 +1278,7 @@
         </div>`;
       const reloj=`<div class="nota" style="font-size:0.85rem;color:#c62828;font-weight:700">⏱️ Tenés ${MINUTOS_PENDIENTE} minutos para subir el comprobante. Si no, la reserva se elimina sola.</div>`;
       if(forzar){
-        const msgWa='RESERVA ONLINE\n\n📅 Reserva '+r.cabana+': del '+f(r.entrada)+' al '+f(r.salida)+'\n💰 Seña: '+formatPrecio(r.senia_pedida||0)+' al alias '+PAGO.alias+'\nTitular: '+PAGO.titular+'\n\n👇 Si ya transferiste la seña, tocá este link y en la página tocá el botón verde *Subir comprobante y confirmar*:\n'+CAL_URL+'?comprobante='+r.id+'\n\n⏱️ Tenés '+MINUTOS_PENDIENTE+' minutos para subirlo, si no la reserva se elimina sola.';
+        const msgWa='RESERVA ONLINE\n\n📅 Reserva '+r.cabana+': del '+f(r.entrada)+' al '+f(r.salida)+'\n💰 Seña: '+formatPrecio(r.senia_pedida||0)+'\n\nAcá tenés el alias para transferir la seña 👇\n'+PAGO.alias+'\nTitular: '+PAGO.titular+'\n\n👇 Si ya transferiste la seña, tocá este link y en la página tocá el botón verde *Subir comprobante y confirmar*:\n'+CAL_URL+'?comprobante='+r.id+'\n\n⏱️ Tenés '+MINUTOS_PENDIENTE+' minutos para subirlo, si no la reserva se elimina sola.';
         // 19/12/2026: se abre WhatsApp solo, con el mensaje listo (el cliente toca Enviar). Esta pantalla queda de respaldo.
         const urlWa=waLink(WHATSAPP, msgWa);
         html=`<h3>✅ ¡Tus fechas quedaron reservadas!</h3>`+datos+

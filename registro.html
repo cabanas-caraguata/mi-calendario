@@ -263,6 +263,27 @@
     document.getElementById('p-saldo-'+id).textContent = formatPrecio(r.total - p.senia - p.pago_llegada);
   }
 
+  // 19/12/2026: ver el comprobante que subió el cliente (seña o resto), para compararlo con Mercado Pago
+  async function verComprobante(id, suf){
+    let a=null;
+    try{ const d=await comprobantesRef.doc(id+suf).get(); if(d.exists) a=d.data(); }catch(e){}
+    if(!a){ const r=reservas.find(x=>x.id===id); a=r&&(suf?r.resto_comprobante_archivo:r.comprobante_archivo); }
+    if(!a||!a.data){ alert('No encontré el comprobante (puede que ya se haya borrado).'); return; }
+    if(a.tipo==='pdf'){
+      try{
+        const b=atob(a.data.split(',')[1]); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+        const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
+        const l=document.createElement('a'); l.href=url; l.download=(a.nombre||'comprobante.pdf'); l.target='_blank'; document.body.appendChild(l); l.click(); l.remove();
+      }catch(e){ alert('No se pudo abrir el PDF.'); }
+      return;
+    }
+    const v=document.createElement('div');
+    v.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;overflow:auto;padding:1rem;text-align:center';
+    v.innerHTML='<img src="'+a.data+'" style="max-width:100%;border-radius:8px;background:#fff"><div><button style="margin-top:1rem;padding:0.8rem 2rem;font-size:1rem;border-radius:10px;border:none">Cerrar</button></div>';
+    v.onclick=()=>v.remove();
+    document.body.appendChild(v);
+  }
+
   // 14/12/2026: botón directo en la tarjeta: marca todo pago y abre el mensaje de "disfruten la estadía" + reseña
   function completoReserva(id){
     const r = reservas.find(x=>x.id===id); if(!r) return;
@@ -504,6 +525,8 @@
             <div><div class="etiqueta">Notas</div><div class="valor">${notasVisibles(r)||'-'}</div></div>
           </div>
           ${(r.pago_verificado===false || r.resto_verificado===false || (r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0)) ? `<a class="btn-pago btn-editar" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:0.5rem" href="intent://#Intent;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar%2Factivities;end">💰 Ver en Mercado Pago</a>` : ''}
+          ${r.comprobante_subido ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','')">🧾 Ver comprobante de la seña</button>` : ''}
+          ${r.resto_comprobante_subido ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','_resto')">🧾 Ver comprobante del resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${(r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0) ? `<button class="btn-pago btn-completo" style="display:block;width:100%;margin-bottom:0.5rem" onclick="completoReserva('${r.id}')">✅ Completó la reserva</button>` : ''}
           ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="restoOk('${r.id}')">✔ Entró el resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}

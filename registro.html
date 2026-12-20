@@ -130,7 +130,7 @@
       return sal < limiteDia && (ms||0) < limite;      // ya se fue hace más de 3 días
     };
     comprobantesRef.where('subido_ms','<',limite).get()
-      .then(s => s.forEach(d => { if(vencido(d.id, (d.data()||{}).subido_ms)) d.ref.delete().catch(()=>{}); }))
+      .then(s => s.forEach(d => { if(vencido(d.id, (d.data()||{}).subido_ms)){ d.ref.delete().catch(()=>{}); const rid=String(d.id).replace(/_resto$/,''); if(salidaDe[rid]!==undefined) reservasRef.doc(rid).update(/_resto$/.test(d.id)?{resto_comprobante_borrado:true}:{comprobante_borrado:true}).catch(()=>{}); } }))
       .catch(()=>{});
     // por si alguno quedó guardado adentro de la reserva
     reservas.forEach(r => {
@@ -280,7 +280,7 @@
     let a=null;
     try{ const d=await comprobantesRef.doc(id+suf).get(); if(d.exists) a=d.data(); }catch(e){}
     if(!a){ const r=reservas.find(x=>x.id===id); a=r&&(suf?r.resto_comprobante_archivo:r.comprobante_archivo); }
-    if(!a||!a.data){ alert('No encontré el comprobante (puede que ya se haya borrado).'); return; }
+    if(!a||!a.data){ alert('Ese comprobante ya se borró solo (se guardan hasta 3 días después de la salida). Saco el botón.'); reservasRef.doc(id).update(suf?{resto_comprobante_borrado:true}:{comprobante_borrado:true}).catch(()=>{}); return; }
     if(a.tipo==='pdf'){
       try{
         const b=atob(a.data.split(',')[1]); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
@@ -537,8 +537,8 @@
             <div><div class="etiqueta">Notas</div><div class="valor">${notasVisibles(r)||'-'}</div></div>
           </div>
           ${(r.pago_verificado===false || r.resto_verificado===false || (r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0)) ? `<a class="btn-pago btn-editar" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:0.5rem" href="intent://#Intent;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar%2Factivities;end" target="_top">💰 Ver en Mercado Pago</a>` : ''}
-          ${r.comprobante_subido ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','')">🧾 Ver comprobante de la seña</button>` : ''}
-          ${r.resto_comprobante_subido ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','_resto')">🧾 Ver comprobante del resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
+          ${(r.comprobante_subido && !r.comprobante_borrado) ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','')">🧾 Ver comprobante de la seña</button>` : ''}
+          ${(r.resto_comprobante_subido && !r.resto_comprobante_borrado) ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','_resto')">🧾 Ver comprobante del resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${(r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0) ? `<button class="btn-pago btn-completo" style="display:block;width:100%;margin-bottom:0.5rem" onclick="completoReserva('${r.id}')">✅ Completó la reserva</button>` : ''}
           ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="restoOk('${r.id}')">✔ Entró el resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}

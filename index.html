@@ -1151,7 +1151,7 @@
       const nuevoLleg=(r.pago_llegada||0)+monto;
       await reservasRef.doc(r.id).update({
         pago_llegada:nuevoLleg, saldo:Math.max(0,(r.total||0)-(r.senia||0)-nuevoLleg), resto_monto:monto,
-        resto_comprobante_subido:true, resto_comprobante_ms:Date.now(), resto_verificado:false
+        resto_comprobante_subido:true, resto_comprobante_borrado:false, resto_comprobante_ms:Date.now(), resto_verificado:false
       });
       restoListo(r, monto, Math.max(0,(r.total||0)-(r.senia||0)-nuevoLleg));
     }catch(e){
@@ -1362,7 +1362,7 @@
       const senia=r.senia_pedida||0;
       await reservasRef.doc(r.id).update({
         estado:'confirmada', senia, saldo:(r.total||0)-senia,
-        comprobante_subido:true, comprobante_ms:Date.now(), pago_verificado:false
+        comprobante_subido:true, comprobante_borrado:false, comprobante_ms:Date.now(), pago_verificado:false
       });
       comprobanteListo(r, senia);
     }catch(e){

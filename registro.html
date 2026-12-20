@@ -79,7 +79,7 @@
     </div>
     <div class="resumen" id="resumen"></div>
     <div id="aviso-contenedor"></div>
-    <input id="buscador" type="search" placeholder="🔍 Buscar: nombre, teléfono, casa o fecha (16-1)" oninput="render()" autocomplete="off" style="width:100%;box-sizing:border-box;padding:0.7rem 0.9rem;margin:0.6rem 0;border:2px solid #d8cdb8;border-radius:12px;font-size:1.05rem;background:#fff">
+    <input id="buscador" type="search" placeholder="🔍 Buscar: nombre, teléfono, casa o fecha (16-1)" oninput="try{sessionStorage.setItem('busqueda',this.value)}catch(e){};render()" autocomplete="off" style="width:100%;box-sizing:border-box;padding:0.7rem 0.9rem;margin:0.6rem 0;border:2px solid #d8cdb8;border-radius:12px;font-size:1.05rem;background:#fff">
     <div id="lista"></div>
   </div>
 </div>
@@ -292,7 +292,12 @@
     const v=document.createElement('div');
     v.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;overflow:auto;padding:1rem;text-align:center';
     v.innerHTML='<img src="'+a.data+'" style="max-width:100%;border-radius:8px;background:#fff"><div><button style="margin-top:1rem;padding:0.8rem 2rem;font-size:1rem;border-radius:10px;border:none">Cerrar</button></div>';
-    v.onclick=()=>v.remove();
+    // 20/12/2026: el botón Atrás del teléfono cierra la foto en vez de salir de la página
+    let cerrada=false;
+    const cerrar=()=>{ if(cerrada) return; cerrada=true; v.remove(); window.removeEventListener('popstate',alVolver); };
+    const alVolver=()=>cerrar();
+    try{ history.pushState({foto:1},''); window.addEventListener('popstate',alVolver); }catch(e){}
+    v.onclick=()=>{ if(cerrada) return; try{ history.back(); }catch(e){} setTimeout(cerrar,300); };
     document.body.appendChild(v);
   }
 
@@ -640,5 +645,6 @@
     const a=document.createElement('a'); a.href=url; a.download='reservas-caraguata.csv'; a.click(); URL.revokeObjectURL(url);
   }
 </script>
+<script>try{const q=sessionStorage.getItem('busqueda'); if(q){ const b=document.getElementById('buscador'); if(b&&!b.value){ b.value=q; if(typeof render==='function'&&reservas.length) render(); } } }catch(e){}</script>
 </body>
 </html>

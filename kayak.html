@@ -121,7 +121,7 @@
 
   kayaksRef.onSnapshot(snap => {
     reservas = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-    if (ES_ADMIN) pintarAdmin(); else if (!reservaActual) pintarFormulario();
+    if (ES_ADMIN) { pintarAdmin(); abrirVerDelLink(); } else if (!reservaActual) pintarFormulario();
   }, err => {
     $('app').innerHTML = '<div class="card">No se pudo cargar. Escribinos por WhatsApp al 11 5846-7707 🙏</div>';
   });
@@ -326,10 +326,16 @@
         <div style="font-size:0.8rem">${r.acepto_reglas ? '✅ Aceptó las reglas' : '⚠️ No aceptó las reglas en la página'}</div>
         ${(r.estado==='pendiente'||r.estado==='efectivo') ? `<button class="btn btn-ok" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem" onclick="cobreEfectivo('${r.id}')">💵 Cobré en efectivo</button>` : ''}
         ${r.comprobante_subido ? `<button class="btn btn-sec" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem" onclick="verComprobante('${r.id}')">🧾 Ver comprobante</button>` : ''}
+        ${r.comprobante_subido ? `<a class="btn btn-sec" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem;display:block;text-align:center;text-decoration:none;color:inherit" target="_top" href="intent://#Intent;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar%2Factivities;end">💰 Ver en Mercado Pago</a>` : ''}
+        ${(r.estado==='pagado' && r.comprobante_subido && !r.efectivo) ? (r.verificado
+          ? `<div style="font-size:0.85rem;margin-top:0.3rem">✅ Ya confirmaste que entró la plata</div>`
+          : `<button class="btn btn-ok" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem" onclick="plataOk('${r.id}')">✅ Entró la plata · avisar a Yami</button>`) : ''}
       </div>`).join('') || '<div class="nota">No hay kayaks reservados de hoy en adelante.</div>';
     $('app').innerHTML = `<div class="card"><h2>🛶 Kayaks reservados</h2>${items}
       <div class="nota">Los pendientes se liberan solos a los ${MINUTOS_PENDIENTE} minutos si no suben el comprobante. Si quieren pagar en efectivo, el cliente igual reserva desde su teléfono en <a href="kayak.html">la página de kayaks</a> (así acepta las reglas) y elige <b>💵 Prefiero pagarle en efectivo a Yami</b>. Cuando Yami cobra, se marca con <b>💵 Cobré en efectivo</b>.</div></div>`;
   }
+  let verAbierto = false;
+  function abrirVerDelLink(){ const v = params.get('ver'); if (v && adminOk && !verAbierto) { verAbierto = true; setTimeout(() => verComprobante(v), 300); } }
   function entrarAdmin(){ if ($('pass').value === PASS) { adminOk = true; recordarAdmin(); pintarAdmin(); } else alert('Clave incorrecta'); }
   // 22/12/2026: ver el comprobante que subió el cliente (la foto se abre en grande; Atrás o un toque la cierra; el PDF se descarga)
   async function verComprobante(id){
@@ -347,6 +353,14 @@
     try { history.pushState({foto:1},''); window.addEventListener('popstate',cerrar); } catch(e) {}
     v.onclick=()=>{ if(cerrada) return; try{ history.back(); }catch(e){} setTimeout(cerrar,300); };
     document.body.appendChild(v);
+  }
+  // 22/12/2026: Rubén confirma que la plata entró en Mercado Pago: queda marcado (Yami lo ve en su caja) y se abre WhatsApp para avisarle
+  function plataOk(id){
+    const r = reservas.find(x => x.id === id); if (!r) return;
+    if (!confirm('¿Ya viste en Mercado Pago que entraron ' + plata(r.total) + '?')) return;
+    kayaksRef.doc(id).update({ verificado:true, verificado_ms:Date.now() }).catch(() => {});
+    const msg = `✅ Entró la plata del kayak\nCliente: ${r.nombre} (${r.casa})\nDía: ${fechaLinda(r.fecha)} · ${TURNOS[r.turno].nombre}\nKayaks: ${r.cantidad}\nYa se los podés dar 🛶`;
+    window.top.location.href = 'https://wa.me/' + WHATSAPP_YAMI + '?text=' + encodeURIComponent(msg);
   }
   function cobreEfectivo(id){
     if (!confirm('¿Ya cobraste este kayak en efectivo?')) return;

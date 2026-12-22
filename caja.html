@@ -213,7 +213,7 @@ function kayLista(){
  let html='',dia='';
  lista.forEach(r=>{
   if(r.fecha!==dia){dia=r.fecha;html+='<h2>'+(dia===h?'Hoy · ':'')+fLarga(dia)+'</h2>'}
-  const est=r.estado==='pagado'?(r.efectivo?'💵 cobrado en efectivo':'✅ pagado'):(r.estado==='efectivo'?'<span class="pend">💵 te paga en efectivo: cobrale '+fmt(+r.total||0)+'</span>':'<span class="pend">esperando el pago</span>');
+  const est=r.estado==='pagado'?(r.efectivo?'💵 cobrado en efectivo':(r.comprobante_subido&&!r.verificado?'<span class="pend">⏳ subió el comprobante: esperá que Rubén confirme la plata antes de darle los kayaks</span>':'✅ pagado'+(r.verificado?' (Rubén confirmó la plata, ya se los podés dar)':''))):(r.estado==='efectivo'?'<span class="pend">💵 te paga en efectivo: cobrale '+fmt(+r.total||0)+'</span>':'<span class="pend">esperando el pago</span>');
   html+='<div class="rcard" style="border-left-color:#2f7fb8"><h4>🛶 '+(r.cantidad||1)+' kayak'+((r.cantidad||1)>1?'s':'')+' · '+(TURNO_TXT[r.turno]||esc(r.turno||''))+'</h4>'+
    (r.nombre?'<div>👤 '+esc(r.nombre)+'</div>':'')+(r.casa?'<div>🏡 '+esc(r.casa)+'</div>':'')+(r.total?'<div>💰 '+fmt(+r.total)+'</div>':'')+'<div>'+est+'</div>'+(r.desde==='caja'?'':'<div style="font-size:.85em">'+(r.acepto_reglas?'✅ Aceptó las reglas':'⚠️ No aceptó las reglas')+'</div>')+
    ((r.estado==='efectivo'&&(CASERA||ADMIN))?'<button class="cobre" style="margin-top:8px" onclick="cobreKayak(this,\''+r._id+'\')">Cobré '+fmt(+r.total||0)+' en efectivo</button>':'')+

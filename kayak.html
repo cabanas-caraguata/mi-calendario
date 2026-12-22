@@ -307,11 +307,29 @@
         <div>${r.cantidad} kayak${r.cantidad>1?'s':''} · ${esc(r.casa)} · ${plata(r.total)}</div>
         <div>${esc(r.nombre)}${r.tel ? ' · '+`<a href="https://wa.me/549${String(r.tel).replace(/\D/g,'').replace(/^0/,'').replace(/^(\d{2,4})15/,'$1').slice(-10)}">${esc(r.tel)}</a>` : ''}${r.efectivo ? ' · 💵 efectivo' : ''}</div>
         ${r.estado==='pendiente' ? `<button class="btn btn-ok" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem" onclick="cobreEfectivo('${r.id}')">💵 Cobré en efectivo</button>` : ''}
+        ${r.comprobante_subido ? `<button class="btn btn-sec" style="margin-top:0.4rem;padding:0.45rem 0.8rem;font-size:0.85rem" onclick="verComprobante('${r.id}')">🧾 Ver comprobante</button>` : ''}
       </div>`).join('') || '<div class="nota">No hay kayaks reservados de hoy en adelante.</div>';
     $('app').innerHTML = `<div class="card"><h2>🛶 Kayaks reservados</h2>${items}
       <div class="nota">Los pendientes se liberan solos a los ${MINUTOS_PENDIENTE} minutos si no suben el comprobante. Si pagan en efectivo: hacé la reserva en <a href="kayak.html">la página de kayaks</a> con los datos del cliente, volvé acá y tocá <b>💵 Cobré en efectivo</b> (así no se borra).</div></div>`;
   }
   function entrarAdmin(){ if ($('pass').value === PASS) { adminOk = true; recordarAdmin(); pintarAdmin(); } else alert('Clave incorrecta'); }
+  // 22/12/2026: ver el comprobante que subió el cliente (la foto se abre en grande; Atrás o un toque la cierra; el PDF se descarga)
+  async function verComprobante(id){
+    let a=null;
+    try { const d = await comprobantesRef.doc('kayak_' + id).get(); a = d.exists ? d.data() : null; } catch(e) {}
+    if (!a || !a.data) { alert('No encontré el comprobante (puede que ya se haya borrado).'); return; }
+    if (/pdf/i.test(a.tipo||'') || /^data:application\/pdf/.test(a.data)) {
+      const l = document.createElement('a'); l.href = a.data; l.download = a.nombre || 'comprobante.pdf'; document.body.appendChild(l); l.click(); l.remove(); return;
+    }
+    const v = document.createElement('div');
+    v.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;display:flex;align-items:center;justify-content:center;padding:10px';
+    v.innerHTML = '<img src="' + a.data + '" style="max-width:100%;max-height:100%;border-radius:8px">';
+    let cerrada=false;
+    const cerrar=()=>{ if(cerrada) return; cerrada=true; v.remove(); window.removeEventListener('popstate',cerrar); };
+    try { history.pushState({foto:1},''); window.addEventListener('popstate',cerrar); } catch(e) {}
+    v.onclick=()=>{ if(cerrada) return; try{ history.back(); }catch(e){} setTimeout(cerrar,300); };
+    document.body.appendChild(v);
+  }
   function cobreEfectivo(id){
     if (!confirm('¿Ya cobraste este kayak en efectivo?')) return;
     kayaksRef.doc(id).update({ estado:'pagado', efectivo:true, pagado_ms:Date.now() });

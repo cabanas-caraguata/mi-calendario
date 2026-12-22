@@ -305,6 +305,7 @@
 
   <div class="card" id="almacen">
     <h2>🛒 Lancha almacén</h2>
+    <p data-hasta="2026-12-26" style="background:#fdecea;border-radius:8px;padding:8px 10px;color:#b23b3b"><strong>🎄 Fiestas:</strong> La Esperanza pasa el miércoles 23 y el sábado 26 por la tarde. La Nélida no pasa por las fiestas.</p>
     <p><strong>La Nélida</strong> pasa lunes, miércoles, viernes y sábados, entre las 10 y las 11 hs.</p>
     <p>Podés comprarle en el muelle cuando pasa, o hacerle un pedido por WhatsApp:</p>
     <ul>
@@ -347,5 +348,7 @@
     document.body.removeChild(a);
   }
 </script>
+<script>// Avisos con fecha de vencimiento: se ocultan solos al día siguiente de data-hasta
+(function(){var hoy=new Date().toISOString().slice(0,10);document.querySelectorAll('[data-hasta]').forEach(function(e){if(hoy>e.getAttribute('data-hasta'))e.style.display='none';});})();</script>
 </body>
                                                       </html>

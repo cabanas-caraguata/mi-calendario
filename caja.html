@@ -69,7 +69,7 @@ button{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;
 <div id="vKay" style="display:none">
 <h1>🛶 Kayaks reservados</h1>
 <div id="kayLista"><p class="nota">Cargando kayaks…</p></div>
-<p class="nota">Acá ves quién tiene kayak reservado, para tenérselo listo con el chaleco. Si te pagan en efectivo, anotalo en 🏡 Caja → + Agregar → 🛶 Kayak.</p>
+<p class="nota">Acá ves quién tiene kayak reservado, para tenérselo listo con el chaleco. Si te quieren pagar en efectivo, que reserven igual en la página de kayaks desde su teléfono (así aceptan las reglas) y elijan «Prefiero pagarle en efectivo a Yami». Cuando te pagan, tocá «Cobré en efectivo» acá.</p>
 </div>
 <div id="vCaja">
 <h1>🏡 Caja de Yami · Cabañas Caraguatá<span class="adm" id="admTag" style="display:none">admin</span></h1>
@@ -207,17 +207,30 @@ function cargarKay(){
 function kayLista(){
  if(!KAY){$('kayLista').innerHTML='<p class="nota">Cargando kayaks…</p>';return}
  const h=hoy();
- const vale=r=>r.estado==='pagado'||(r.estado==='pendiente'&&Date.now()-(r.creado_ms||0)<30*60000);
+ const vale=r=>r.estado==='pagado'||r.estado==='efectivo'||(r.estado==='pendiente'&&Date.now()-(r.creado_ms||0)<30*60000);
  const lista=KAY.filter(r=>r.fecha&&r.fecha>=h&&vale(r)).sort((a,b)=>(a.fecha+(a.turno==='tarde'?'2':'1')).localeCompare(b.fecha+(b.turno==='tarde'?'2':'1')));
  if(!lista.length){$('kayLista').innerHTML='<p class="nota">No hay kayaks reservados de hoy en adelante.</p>';return}
  let html='',dia='';
  lista.forEach(r=>{
   if(r.fecha!==dia){dia=r.fecha;html+='<h2>'+(dia===h?'Hoy · ':'')+fLarga(dia)+'</h2>'}
-  const est=r.estado==='pagado'?(r.efectivo?'💵 cobrado en efectivo':'✅ pagado'):'<span class="pend">esperando el pago</span>';
+  const est=r.estado==='pagado'?(r.efectivo?'💵 cobrado en efectivo':'✅ pagado'):(r.estado==='efectivo'?'<span class="pend">💵 te paga en efectivo: cobrale '+fmt(+r.total||0)+'</span>':'<span class="pend">esperando el pago</span>');
   html+='<div class="rcard" style="border-left-color:#2f7fb8"><h4>🛶 '+(r.cantidad||1)+' kayak'+((r.cantidad||1)>1?'s':'')+' · '+(TURNO_TXT[r.turno]||esc(r.turno||''))+'</h4>'+
-   (r.nombre?'<div>👤 '+esc(r.nombre)+'</div>':'')+(r.casa?'<div>🏡 '+esc(r.casa)+'</div>':'')+(r.total?'<div>💰 '+fmt(+r.total)+'</div>':'')+'<div>'+est+'</div>'+
+   (r.nombre?'<div>👤 '+esc(r.nombre)+'</div>':'')+(r.casa?'<div>🏡 '+esc(r.casa)+'</div>':'')+(r.total?'<div>💰 '+fmt(+r.total)+'</div>':'')+'<div>'+est+'</div>'+(r.desde==='caja'?'':'<div style="font-size:.85em">'+(r.acepto_reglas?'✅ Aceptó las reglas':'⚠️ No aceptó las reglas')+'</div>')+
+   ((r.estado==='efectivo'&&(CASERA||ADMIN))?'<button class="cobre" style="margin-top:8px" onclick="cobreKayak(this,\''+r._id+'\')">Cobré '+fmt(+r.total||0)+' en efectivo</button>':'')+
    ((ADMIN&&r.comprobante_subido)?'<button class="chip" style="margin-top:8px" onclick="verCompK(\''+r._id+'\')">👁 Ver comprobante</button>':'')+'</div>'});
  $('kayLista').innerHTML=html;try{if(ADMIN)negocio()}catch(e){}}
+// 22/12/2026: el cliente reservó en la página (aceptó las reglas) y eligió pagar en efectivo: Yami cobra y queda en la caja
+async function cobreKayak(b,id){
+ const r=(KAY||[]).find(x=>x._id===id);if(!r)return;const tot=+r.total||0;
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro que cobraste '+fmt(tot)+'? Tocá de nuevo';return}
+ b.disabled=true;b.textContent='Guardando…';
+ try{await firebase.firestore().collection('calendario').doc('_kayaks').collection('items').doc(id).update({estado:'pagado',efectivo:true,desde:'caja',pagado_ms:Date.now()});
+  const x={d:hoy(),e:tot,s:0,n:['kayak',r.casa?'('+r.casa+')':'',r.nombre||''].filter(Boolean).join(' '),creado:Date.now()};
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},CLAVE,new TextEncoder().encode(JSON.stringify(x)));
+  await db.add({i:b64(iv),c:b64(enc),t:Date.now()});
+  avisarRuben(x);
+ }catch(e){b.disabled=false;b.dataset.ok='';b.textContent='No se pudo guardar, probá de nuevo'}}
 async function verCompK(id){
  let a=null;try{const d=await firebase.firestore().collection('calendario').doc('_comprobantes').collection('items').doc('kayak_'+id).get();if(d.exists)a=d.data()}catch(e){}
  if(!a||!a.data){alert('No encontré el comprobante.');return}

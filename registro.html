@@ -502,10 +502,12 @@
     // Reservas online ya confirmadas a las que todavía no les mandaste el mensaje a Yami: van arriba hasta que toques "Mensaje para Yami"
     const esOnline = r => !!r.nombre || /^Reserva online/.test(r.notas||'');
     const faltaYami = resto.filter(r => esOnline(r) && !r.yami_avisado && (r.salida||'') >= hoy);
-    const proximas = resto.filter(r => (r.salida||'') >= hoy && !faltaYami.includes(r));
+    // 24/12/2026: los que ya están en la casa y pagaron todo pasan a "Ya pasaron" (arriba de todo)
+    const enCasaPago = r => (r.entrada||'') <= hoy && (r.salida||'') >= hoy && saldoDe(r) <= 0;
+    const proximas = resto.filter(r => (r.salida||'') >= hoy && !faltaYami.includes(r) && !enCasaPago(r));
     const pasadasTodas = resto.filter(r => (r.salida||'') < hoy).reverse();
     const faltaCobrar = pasadasTodas.filter(r => saldoDe(r) > 0);
-    const pasadas = pasadasTodas.filter(r => saldoDe(r) <= 0);
+    const pasadas = resto.filter(r => enCasaPago(r) && !faltaYami.includes(r)).concat(pasadasTodas.filter(r => saldoDe(r) <= 0));
     const tarjeta = r => {
       const saldo = saldoDe(r);
       const saldoOk = saldo <= 0;

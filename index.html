@@ -1078,6 +1078,9 @@
     const fin=(t)=>String(t||'').replace(/\D/g,'').slice(-8);
     const t=fin(document.getElementById('tel-pagar')?.value);
     if(t.length<8){ alert('Poné el teléfono completo, por favor.'); return; }
+    // Si tiene una reserva nueva sin seña, va directo a subir el comprobante de la seña
+    const pend=reservas.filter(r=>fin(r.tel)===t && r.estado==='pendiente').sort((a,b)=>(b.creado_ms||0)-(a.creado_ms||0))[0];
+    if(pend){ COMPROBANTE_ID=pend.id; subirMostrado=false; mostrarSubirComprobante(true); return; }
     const hoy=new Date(); hoy.setHours(0,0,0,0);
     const lista=reservas.filter(r=>fin(r.tel)===t && r.estado!=='pendiente' && new Date(r.salida+'T00:00:00')>=hoy)
       .sort((a,b)=>a.entrada.localeCompare(b.entrada));

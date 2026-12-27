@@ -414,7 +414,10 @@
     const r = reservas.find(x=>x.id===id); if(!r) return;
     const p = leerPagos(id);
     const saldo = r.total - p.senia - p.pago_llegada;
-    reservasRef.doc(id).update({ senia: p.senia, pago_llegada: p.pago_llegada, saldo })
+    // 27/12/2026: si la reserva estaba pendiente (hecha desde la página) y Rubén carga la seña, queda confirmada (así no se borra sola)
+    const upd = { senia: p.senia, pago_llegada: p.pago_llegada, saldo };
+    if(r.estado==='pendiente' && p.senia>0) upd.estado='confirmada';
+    reservasRef.doc(id).update(upd)
       .then(()=>{ abierta = null; render(); })
       .catch(()=> alert('No se pudo guardar. Revisá la conexión.'));
   }

@@ -410,6 +410,17 @@
     if(r.id) reservasRef.doc(r.id).update({ pago_total_avisado: hoy }).catch(()=>{});
   }
 
+  // 27/12/2026: confirmar a mano una reserva pendiente (la hizo Rubén o el cliente no subió el comprobante)
+  function confirmarPend(id){
+    const r = reservas.find(x=>x.id===id); if(!r) return;
+    const v = prompt('Seña recibida (en pesos):', r.senia || r.senia_pedida || 0);
+    if(v===null) return;
+    const n = parseFloat(String(v).replace(/\./g,'').replace(',','.'));
+    const senia = isNaN(n) ? 0 : n;
+    reservasRef.doc(id).update({ estado:'confirmada', senia, saldo:(r.total||0)-senia-(r.pago_llegada||0) })
+      .then(()=>{ try{document.getElementById('buscador').value='';sessionStorage.removeItem('busqueda');}catch(e){} render(); alert('Reserva confirmada ✅ Ahora tenés Mensaje para Yami y Avisar al cliente.'); })
+      .catch(()=> alert('No se pudo guardar. Revisá la conexión.'));
+  }
   function guardarPagos(id){
     const r = reservas.find(x=>x.id===id); if(!r) return;
     const p = leerPagos(id);
@@ -554,6 +565,7 @@
           ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="restoOk('${r.id}')">✔ Entró el resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem;color:#b03030" onclick="restoNo('${r.id}')">✖ No entró el resto (o se equivocó)</button>` : ''}
+          ${r.estado==='pendiente' ? `<button class="btn-pago btn-completo" style="display:block;width:100%;margin-bottom:0.5rem" onclick="confirmarPend('${r.id}')">✅ Confirmar reserva (la seña entró)</button>` : ''}
           ${abierta===r.id ? editorPagos(r) : `<button class="btn-pago btn-editar" onclick="abrirPagos('${r.id}')">💵 Cargar pagos</button>`}
           ${editando===r.id ? editorDatos(r) : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="abrirEditar('${r.id}')">✏️ Editar datos</button>`}
           ${(r.estado==='pendiente' || !r.tel) ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="avisarCliente('${r.id}')">💬 Avisar al cliente</button>`}

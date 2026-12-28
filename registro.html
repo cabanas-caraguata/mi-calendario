@@ -381,7 +381,7 @@
     if(r && r.tel){
       const f=(k)=>new Date(k+'T00:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
       const nombre=(r.nombre||'').split(' ')[0];
-      const txt=`¡Hola${nombre?' '+nombre:''}! Ya controlamos tu pago y tu reserva quedó *CONFIRMADA* ✅\n\n*${r.cabana}*\nEntrada: ${f(r.entrada)}\nSalida: ${f(r.salida)}\n\n¡Te esperamos! 🌿`;
+      const txt=`¡Hola${nombre?' '+nombre:''}! Ya controlamos tu pago y tu reserva quedó *CONFIRMADA*.\n\n*${r.cabana}*\nEntrada: ${f(r.entrada)}\nSalida: ${f(r.salida)}\n\n¡Te esperamos!`;
       window.open('https://api.whatsapp.com/send?phone=' + telWhatsApp(r.tel) + '&text=' + encodeURIComponent(txt), '_blank');
     }
   }

@@ -1033,17 +1033,18 @@
   function mensajeConfirmacion(r, senia){
     const f=(k)=>new Date(k+'T00:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
     const nombre=(r.nombre||'').split(' ')[0];
-    const saldo=Math.max(0,(r.total||0)-senia);
+    // 28/12/2026: también cuenta lo que pagó después de la seña (si ya pagó todo, no le pide saldo)
+    const pagado=senia+(r.pago_llegada||0);
+    const saldo=Math.max(0,(r.total||0)-pagado);
     // Sin emojis: en algunos celulares WhatsApp los muestra como "?" cuando llegan por link
     return `¡Hola${nombre?' '+nombre:''}! Recibimos tu seña y tu reserva quedó *CONFIRMADA*.\n\n`+
       `*${r.cabana}*\n`+
       `Entrada: ${f(r.entrada)}, desde las ${HORA_ENTRADA}\n`+
       `Salida: ${f(r.salida)}, hasta las ${HORA_SALIDA}\n`+
       `Total: ${formatPrecio(r.total)}\n`+
-      `Seña recibida: ${formatPrecio(senia)}\n`+
-      `*Saldo a abonar al llegar: ${formatPrecio(saldo)}*\n\n`+
+      (saldo<=0 && (r.pago_llegada||0)>0 ? `Pagado: ${formatPrecio(pagado)}\n*Ya está todo pagado, no tenés que abonar nada al llegar*\n\n` : `Seña recibida: ${formatPrecio(pagado)}\n*Saldo a abonar al llegar: ${formatPrecio(saldo)}*\n\n`)+
       `Es muy importante que leas con atención toda la información de tu estadía (horarios, cómo llegar, wifi, normas y emergencias):\n${INFO_URL}\n\n`+
-      `El saldo lo podés pagar en efectivo a Yami cuando llegues, o por transferencia. Para transferir, entrá a este link y seguí los pasos:\n${CAL_URL}?pagar=${r.id}\n\n`+
+      (saldo>0 ? `El saldo lo podés pagar en efectivo a Yami cuando llegues, o por transferencia. Para transferir, entrá a este link y seguí los pasos:\n${CAL_URL}?pagar=${r.id}\n\n` : '')+
       avisoYami(r.entrada)+` Su WhatsApp es:\n+5491133652352\n\n`+
       `Recordá que al irte tenés que entregar la casa en las mismas condiciones en que la recibiste.\n\n`+
       `Gracias y disfrutá la estadía.`;

@@ -809,22 +809,28 @@
     const linkConfirmar=CAL_URL+'?confirmar='+nuevaRef.id;
     const msg=`RESERVA ONLINE\n\nHola! Reservé estas fechas desde la web.\n\n${nombreParaMensaje(r.cabId)}\nCapacidad maxima: ${cab.capacidad.replace(/\D/g,'')} personas\nNombre: ${nombre}\nTel: ${telInternacional(tel)}\nEntrada: ${entradaTxt} (${HORA_ENTRADA})\nSalida: ${salidaTxt} (${HORA_SALIDA})\nDias: ${r.dias}\nTotal: ${formatPrecio(r.total)}\nSeña a depositar: ${formatPrecio(r.senia)}\nAlias: ${PAGO.alias}\nTitular: ${PAGO.titular}\n\nCuando pagues, subi el comprobante en este link:\n${CAL_URL}?comprobante=${nuevaRef.id}\nTengo ${MINUTOS_PENDIENTE} minutos para subirlo, si no la reserva se elimina sola.\n⚠️ El comprobante va en el link, no por este chat.`;
     const waUrl=waLink(WHATSAPP, msg);
-    const guardar=Promise.all([
-      nuevaRef.set({
+    // 28/12/2026: se guarda con una transacción: justo antes de guardar se vuelve a mirar en el servidor si alguien ya ocupó esas fechas
+    // (antes dos personas podían reservar las mismas fechas casi al mismo tiempo)
+    const guardar=db.runTransaction(async t=>{
+      const d=await t.get(ocupadasRef);
+      const ya=(d.exists && d.data()[r.cabId]) || [];
+      if(fechas.some(k=>ya.includes(k))) throw new Error('OCUPADA');
+      t.set(nuevaRef, {
         cabana: cab.nombre, entrada: r.entrada, salida: r.salida, dias: r.dias,
         total: r.total, tel, nombre, senia:0, saldo:r.total,
         notas:'', // 12/12/2026: las notas quedan vacías, son para Rubén
         estado:'pendiente', senia_pedida:r.senia,
         fecha_registro: clave(hoy), creado_ms: Date.now()
-      }),
-      ocupadasRef.set({ [r.cabId]: firebase.firestore.FieldValue.arrayUnion(...fechas) }, { merge:true })
-    ]);
+      });
+      t.set(ocupadasRef, { [r.cabId]: firebase.firestore.FieldValue.arrayUnion(...fechas) }, { merge:true });
+    });
     const espera=new Promise(res=>setTimeout(()=>res('timeout'),6000));
     reservaCreada={ref:null,url:waUrl,listo:guardar.then(()=>{ reservaCreada.ref=nuevaRef; return nuevaRef; })};
     reservaCreada.listo.catch(()=>{});
     try{
       await Promise.race([guardar,espera]);
     }catch(e){
+      if(e && e.message==='OCUPADA'){ alert('Uy, alguien acaba de reservar esas fechas 😕 Elegí otras fechas, por favor.'); cerrarReserva(); renderizarCabana(r.cabId); return; }
       mostrarToast('Error al guardar, revisa tu conexion');
       if(btn){ btn.disabled=false; btn.textContent='✅ Reservar mis fechas'; }
       return;

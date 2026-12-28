@@ -373,9 +373,17 @@
       `Recordá que al irte tenés que entregar la casa en las mismas condiciones en que la recibiste.\n\n`+
       `Gracias y disfrutá la estadía.`;
   }
+  // 28/12/2026: al confirmar que la plata entró, se le manda al cliente un mensaje CORTO (la info larga ya la recibió al subir el comprobante)
   function pagoOk(id){
-    reservasRef.doc(id).update({ pago_verificado:true })
+    const r = reservas.find(x=>x.id===id);
+    reservasRef.doc(id).update({ pago_verificado:true, cliente_avisado:true })
       .catch(()=> alert('No se pudo guardar. Revisá la conexión.'));
+    if(r && r.tel){
+      const f=(k)=>new Date(k+'T00:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+      const nombre=(r.nombre||'').split(' ')[0];
+      const txt=`¡Hola${nombre?' '+nombre:''}! Ya controlamos tu pago y tu reserva quedó *CONFIRMADA* ✅\n\n*${r.cabana}*\nEntrada: ${f(r.entrada)}\nSalida: ${f(r.salida)}\n\n¡Te esperamos! 🌿`;
+      window.open('https://api.whatsapp.com/send?phone=' + telWhatsApp(r.tel) + '&text=' + encodeURIComponent(txt), '_blank');
+    }
   }
   function avisarCliente(id){
     const r = reservas.find(x=>x.id===id); if(!r || !r.tel) return;
@@ -563,7 +571,7 @@
           ${(r.comprobante_subido && !r.comprobante_borrado) ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','')">🧾 Ver comprobante de la seña</button>` : ''}
           ${(r.resto_comprobante_subido && !r.resto_comprobante_borrado) ? `<button class="btn-pago btn-editar" style="display:block;width:100%;margin-bottom:0.5rem" onclick="verComprobante('${r.id}','_resto')">🧾 Ver comprobante del resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${(r.estado!=='pendiente' && (r.entrada||'') <= hoy && saldo > 0) ? `<button class="btn-pago btn-completo" style="display:block;width:100%;margin-bottom:0.5rem" onclick="completoReserva('${r.id}')">✅ Completó la reserva</button>` : ''}
-          ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró</button>` : ''}
+          ${(r.estado!=='pendiente' && r.pago_verificado===false) ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="pagoOk('${r.id}')">✔ La plata entró · confirmarle al cliente</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem" onclick="restoOk('${r.id}')">✔ Entró el resto (${formatPrecio(r.resto_monto||0)})</button>` : ''}
           ${r.resto_verificado===false ? `<button class="btn-pago btn-editar" style="margin-bottom:0.5rem;color:#b03030" onclick="restoNo('${r.id}')">✖ No entró el resto (o se equivocó)</button>` : ''}
           ${r.estado==='pendiente' ? `<button class="btn-pago btn-completo" style="display:block;width:100%;margin-bottom:0.5rem" onclick="confirmarPend('${r.id}')">✅ Confirmar reserva (la seña entró)</button>` : ''}

@@ -403,10 +403,10 @@
     if(nom) nom = nom.charAt(0).toUpperCase() + nom.slice(1).toLowerCase();
     const hola = nom ? '¡Hola, ' + nom + '! 😊' : '¡Hola! 😊';
     if((r.salida||'') < hoy)
-      return hola + ' Recibimos el pago total, muchas gracias por elegirnos 🙌\nSi la pasaron lindo, nos ayuda muchísimo una reseña en Google 👇\n' + resena;
+      return hola + ' *Recibimos el pago total,* muchas gracias por elegirnos 🙌\nSi la pasaron lindo, nos ayuda muchísimo una reseña en Google 👇\n' + resena;
     if((r.entrada||'') <= hoy)
-      return hola + ' ¿Llegaron bien? ¿Encontraron todo bien?\nRecibimos el pago total, muchas gracias 🙌\n¡Que disfruten mucho la estadía! Cualquier cosa que necesiten, me escriben por acá.\nY si la pasan lindo, nos ayuda muchísimo una reseña en Google 👇\n' + resena;
-    return hola + ' Recibimos el pago total, muchas gracias 🙌 Ya está todo listo para tu estadía.\nCualquier cosa que necesiten, me escriben por acá.\nY si la pasan lindo, nos ayuda muchísimo una reseña en Google 👇\n' + resena;
+      return hola + ' ¿Llegaron bien? ¿Encontraron todo bien?\n*Recibimos el pago total,* muchas gracias 🙌\n¡Que disfruten mucho la estadía! Cualquier cosa que necesiten, me escriben por acá.\nY si la pasan lindo, nos ayuda muchísimo una reseña en Google 👇\n' + resena;
+    return hola + ' *Recibimos el pago total,* muchas gracias 🙌 Ya está todo listo para tu estadía.\nCualquier cosa que necesiten, me escriben por acá.\nY si la pasan lindo, nos ayuda muchísimo una reseña en Google 👇\n' + resena;
   }
 
   function avisarPagoTotal(r){

@@ -578,7 +578,7 @@
           ${r.estado==='pendiente' ? `<button class="btn-pago btn-completo" style="display:block;width:100%;margin-bottom:0.5rem" onclick="confirmarPend('${r.id}')">✅ Confirmar reserva (la seña entró)</button>` : ''}
           ${abierta===r.id ? editorPagos(r) : `<button class="btn-pago btn-editar" onclick="abrirPagos('${r.id}')">💵 Cargar pagos</button>`}
           ${editando===r.id ? editorDatos(r) : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="abrirEditar('${r.id}')">✏️ Editar datos</button>`}
-          ${(r.estado==='pendiente' || !r.tel) ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="avisarCliente('${r.id}')">💬 Avisar al cliente</button>`}
+          ${(r.estado==='pendiente' || !r.tel) ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="avisarCliente('${r.id}')">📋 Mandar mensaje completo (bienvenida, cómo llegar, Yami)</button>`}
           ${r.estado==='pendiente' ? '' : `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="enviarACasera('${r.id}')">🏠 Mensaje para Yami</button>`}
           ${(falta && r.estado!=='pendiente' && r.pago_verificado!==false && (!r.yami_avisado || (r.tel && !r.cliente_avisado && !r.comprobante_subido))) ? `<button class="btn-pago btn-editar" style="margin-top:0.5rem" onclick="yaAvisado('${r.id}')">✔ Ya avisé a los dos</button>` : ''}
           <button class="btn-pago" style="display:block;width:100%;margin-top:1.2rem;background:none;border:1px solid #e03030;color:#e03030" onclick="eliminarReserva('${r.id}')">🗑 Eliminar reserva</button>

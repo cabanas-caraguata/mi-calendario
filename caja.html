@@ -217,7 +217,8 @@ function kayLista(){
   html+='<div class="rcard" style="border-left-color:#2f7fb8"><h4>🛶 '+(r.cantidad||1)+' kayak'+((r.cantidad||1)>1?'s':'')+' · '+(TURNO_TXT[r.turno]||esc(r.turno||''))+'</h4>'+
    (r.nombre?'<div>👤 '+esc(r.nombre)+'</div>':'')+(r.casa?'<div>🏡 '+esc(r.casa)+'</div>':'')+(r.total?'<div>💰 '+fmt(+r.total)+'</div>':'')+'<div>'+est+'</div>'+(r.desde==='caja'?'':'<div style="font-size:.85em">'+(r.acepto_reglas?'✅ Aceptó las reglas':'⚠️ No aceptó las reglas')+'</div>')+
    ((r.estado==='efectivo'&&(CASERA||ADMIN))?'<button class="cobre" style="margin-top:8px" onclick="cobreKayak(this,\''+r._id+'\')">Cobré '+fmt(+r.total||0)+' en efectivo</button>':'')+
-   ((ADMIN&&r.comprobante_subido)?'<button class="chip" style="margin-top:8px" onclick="verCompK(\''+r._id+'\')">👁 Ver comprobante</button>':'')+'</div>'});
+   ((ADMIN&&r.comprobante_subido)?'<button class="chip" style="margin-top:8px" onclick="verCompK(\''+r._id+'\')">👁 Ver comprobante</button>':'')+
+   ((ADMIN&&r.estado==='pagado'&&r.comprobante_subido&&!r.efectivo&&!r.verificado)?'<button class="cobre" style="margin-top:8px" onclick="plataOkK(\''+r._id+'\')">✅ Entró la plata · avisar a Yami</button>':'')+'</div>'});
  $('kayLista').innerHTML=html;try{if(ADMIN)negocio()}catch(e){}}
 // 22/12/2026: el cliente reservó en la página (aceptó las reglas) y eligió pagar en efectivo: Yami cobra y queda en la caja
 async function cobreKayak(b,id){
@@ -231,6 +232,13 @@ async function cobreKayak(b,id){
   await db.add({i:b64(iv),c:b64(enc),t:Date.now()});
   avisarRuben(x);
  }catch(e){b.disabled=false;b.dataset.ok='';b.textContent='No se pudo guardar, probá de nuevo'}}
+// 31/12/2026: Rubén confirma desde la caja que entró la plata del kayak: queda marcado y se abre el WhatsApp de Yami con el aviso
+function plataOkK(id){
+ const r=(KAY||[]).find(x=>x._id===id);if(!r)return;
+ if(!confirm('¿Ya viste en Mercado Pago que entraron '+fmt(+r.total||0)+'?'))return;
+ firebase.firestore().collection('calendario').doc('_kayaks').collection('items').doc(id).update({verificado:true,verificado_ms:Date.now()}).catch(()=>{});
+ const msg='✅ Entró la plata del kayak\nCliente: '+(r.nombre||'')+(r.casa?' ('+r.casa+')':'')+'\nDía: '+fLarga(r.fecha)+' · '+(TURNO_TXT[r.turno]||'')+'\nKayaks: '+(r.cantidad||1)+'\nYa se los podés dar 🛶';
+ window.top.location.href='https://wa.me/5491133652352?text='+encodeURIComponent(msg)}
 async function verCompK(id){
  let a=null;try{const d=await firebase.firestore().collection('calendario').doc('_comprobantes').collection('items').doc('kayak_'+id).get();if(d.exists)a=d.data()}catch(e){}
  if(!a||!a.data){alert('No encontré el comprobante.');return}

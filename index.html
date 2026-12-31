@@ -892,6 +892,8 @@
         fechas=fechas.filter(k=>!otras.some(x=>x.entrada<=k && k<=x.salida));
         await reservasRef.doc(v.id).delete();
         if(fechas.length) await ocupadasRef.set({ [cab.id]: firebase.firestore.FieldValue.arrayRemove(...fechas) },{ merge:true });
+        // 31/12/2026: mail a Rubén con el WhatsApp del cliente listo para avisarle que se liberó (Tito no puede escribir primero)
+        try{ fetch('https://script.google.com/macros/s/AKfycbzE4RIY3p_Fu8AYxM7kagmchYvSW5y0vL3eHKX-Zav5w2QANWNxfbDEqBNR8uUnSPNTyQ/exec',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aviso_vencida:{id:v.id,nombre:r.nombre||'',tel:r.tel||'',cabana:r.cabana||'',entrada:r.entrada||'',salida:r.salida||''}})}).catch(()=>{}); }catch(e){}
       }catch(e){}
       finally{ limpiando.delete(v.id); }
     }

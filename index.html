@@ -331,7 +331,13 @@
 
   // Feriados que van SIEMPRE, aunque haya lista en la nube (pedido de Ruben)
   const FERIADOS_FIJOS = [
-    { desde:"2027-02-06", hasta:"2027-02-09" }   // Carnaval 2027 (sab-mar): los 4 dias juntos
+    { desde:"2027-02-06", hasta:"2027-02-09" },  // Carnaval 2027 (sab-mar): los 4 dias juntos
+    // 1/1/2027: feriados largos 2027 (Ley 27.399), cargados a pedido de Ruben
+    { desde:"2027-04-02", hasta:"2027-04-04" },  // Malvinas (vie-dom)
+    { desde:"2027-06-19", hasta:"2027-06-21" },  // Guemes pasa al lunes 21 (sab-lun)
+    { desde:"2027-07-09", hasta:"2027-07-11" },  // Independencia (vie-dom)
+    { desde:"2027-08-14", hasta:"2027-08-16" },  // San Martin pasa al lunes 16 (sab-lun)
+    { desde:"2027-10-09", hasta:"2027-10-11" }   // Diversidad Cultural pasa al lunes 11 (sab-lun)
   ];
   function getFeriados(){
     const lista = (feriadosNube ? feriadosNube : FERIADOS_BASE).slice();

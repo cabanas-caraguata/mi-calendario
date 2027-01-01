@@ -440,14 +440,20 @@
     if (DIA_SUELTO_SIEMPRE.includes(clave(f))) return true;
     // Día "de clavo" (pedido de Rubén, 6/12/2026): si el día de antes o el de después ya está ocupado en esa casa,
     // ese día se puede alquilar solo, aunque falte mucho (si no, se pierde: por ejemplo un viernes con el finde ya alquilado)
-    const ocpC = (ocupadas && ocupadas[cabId]) || [];
-    if (ocpC.includes(clave(sumarDias(f, -1))) || ocpC.includes(clave(sumarDias(f, 1)))) return true;
+    // 1/1/2027: solo si está ENTRE dos días ocupados (el de antes Y el de después). Si hay otro día libre al lado, mínimo 2 días.
+    if (esClavo(cabId, f)) return true;
     const hoy = new Date(); const h0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
     const faltan = Math.round((new Date(f.getFullYear(), f.getMonth(), f.getDate()) - h0) / 86400000);
     return faltan >= 0 && faltan <= DIAS_ULTIMO_MOMENTO;
   }
+  function esClavo(cabId, f){
+    const ocpC = (ocupadas && ocupadas[cabId]) || [];
+    return ocpC.includes(clave(sumarDias(f, -1))) && ocpC.includes(clave(sumarDias(f, 1)));
+  }
   function extraDiaSuelto(cabId, entrada, salida){
     if (clave(entrada) !== clave(salida)) return 0;
+    // 1/1/2027 (pedido de Rubén): el día de clavo (entre dos ocupados) se cobra normal, sin los $10.000 extra
+    if (esClavo(cabId, entrada) || DIA_SUELTO_SIEMPRE.includes(clave(entrada))) return 0;
     return calcularRecargo(cabId, entrada, salida).cantidad ? 0 : EXTRA_DIA_SUELTO;
   }
 
